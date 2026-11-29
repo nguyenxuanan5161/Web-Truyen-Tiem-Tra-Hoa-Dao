@@ -53,7 +53,7 @@ get_header();
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px;">
             <!-- Left: Thông tin liên hệ -->
             <?php 
-            $c_email    = get_option('muop_contact_email', 'admin@muopdang.local');
+            $c_email    = get_option('muop_contact_email', 'admin@tiemtrahoadao.io.vn');
             $c_phone    = get_option('muop_contact_phone', '');
             $c_facebook = get_option('muop_contact_facebook', '');
             $c_telegram = get_option('muop_contact_telegram', '');
@@ -97,7 +97,7 @@ get_header();
                         </div>
                         <div>
                             <strong style="display: block;">Fanpage Facebook:</strong>
-                            <a href="<?php echo esc_url($c_facebook); ?>" target="_blank" rel="noopener noreferrer" style="color: var(--primary-green); font-weight: 600;">Ghé thăm Fanpage Mướp Đắng <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
+                            <a href="<?php echo esc_url($c_facebook); ?>" target="_blank" rel="noopener noreferrer" style="color: var(--primary-green); font-weight: 600;">Ghé thăm Fanpage Tiệm Trà Hoa Đào <i class="fa-solid fa-arrow-up-right-from-square" style="font-size: 11px;"></i></a>
                         </div>
                     </div>
                     <?php endif; ?>
@@ -141,7 +141,7 @@ get_header();
             <!-- Right: Form liên hệ -->
             <div style="background: var(--bg-card); padding: 22px; border-radius: var(--radius-md); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
                 <h3 style="color: var(--primary-green); font-size: 17px; margin-bottom: 16px;">
-                    <i class="fa-solid fa-paper-plane"></i> Gửi Tin Nhắn Cho Mướp
+                    <i class="fa-solid fa-paper-plane"></i> Gửi Tin Nhắn Cho Tiệm Trà Hoa Đào
                 </h3>
 
                 <?php if ($msg_sent) : ?>

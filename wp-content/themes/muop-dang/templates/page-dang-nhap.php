@@ -17,15 +17,15 @@ get_header();
     <div class="auth-page-wrapper">
         <div class="auth-header">
             <a href="<?php echo esc_url(home_url('/')); ?>" class="auth-brand-static" title="<?php bloginfo('name'); ?>" style="display: inline-flex !important; flex-direction: row !important; align-items: center !important; justify-content: center !important; gap: 10px !important; text-decoration: none !important; margin: 0 auto 16px !important;">
-                <div class="auth-brand-logo" style="width: 44px !important; height: 44px !important; min-width: 44px !important; border-radius: 50% !important; padding: 2px !important; background: #ffffff !important; border: 2px solid var(--primary-green, #3F7523) !important; box-shadow: 0 2px 8px rgba(63, 117, 35, 0.22) !important; display: flex !important; align-items: center !important; justify-content: center !important; overflow: hidden !important; flex-shrink: 0 !important; box-sizing: border-box !important;">
-                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-icon.png'); ?>" alt="Logo Mướp Đắng" style="width: 100% !important; height: 100% !important; border-radius: 50% !important; object-fit: cover !important; display: block !important;" />
+                <div class="auth-brand-logo" style="width: 44px !important; height: 44px !important; min-width: 44px !important; border-radius: 50% !important; padding: 2px !important; background: #ffffff !important; border: 2px solid var(--primary-green, #C85A7C) !important; box-shadow: 0 2px 8px rgba(200, 90, 124, 0.22) !important; display: flex !important; align-items: center !important; justify-content: center !important; overflow: hidden !important; flex-shrink: 0 !important; box-sizing: border-box !important;">
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-icon.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.7.0')); ?>" alt="Logo Tiệm Trà Hoa Đào" style="width: 100% !important; height: 100% !important; border-radius: 50% !important; object-fit: cover !important; display: block !important;" />
                 </div>
                 <div class="auth-brand-text" style="display: flex !important; align-items: center !important; flex-shrink: 0 !important;">
-                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-text.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.5.0')); ?>" alt="<?php bloginfo('name'); ?>" style="height: 34px !important; width: auto !important; max-width: 165px !important; object-fit: contain !important; display: block !important;" />
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-text.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.7.0')); ?>" alt="<?php bloginfo('name'); ?>" style="height: 34px !important; width: auto !important; max-width: 165px !important; object-fit: contain !important; display: block !important;" />
                 </div>
             </a>
             <h2>Đăng Nhập Tài Khoản</h2>
-            <p>Chào mừng bạn trở lại với Mướp Đắng Cũng Có Vị Ngọt</p>
+            <p>Chào mừng bạn trở lại với Tiệm Trà Hoa Đào</p>
         </div>
 
         <div id="loginAlert" class="alert-box"></div>
@@ -74,12 +74,12 @@ get_header();
 
 <!-- MODAL QUÊN MẬT KHẨU (XÁC NHẬN TÊN ĐĂNG NHẬP & ĐẶT LẠI MẬT KHẨU MỚI) -->
 <div id="modalForgotPassword" class="custom-modal-backdrop" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 999999; align-items: center; justify-content: center; padding: 16px;">
-    <div class="custom-modal-content" style="background: var(--bg-card, #ffffff); width: 100%; max-width: 460px; border-radius: var(--radius-md, 12px); box-shadow: var(--shadow-lg, 0 10px 25px rgba(0,0,0,0.15)); border: 1.5px solid var(--primary-green, #3F7523); overflow: hidden; display: flex; flex-direction: column;">
+    <div class="custom-modal-content" style="background: var(--bg-card, #ffffff); width: 100%; max-width: 460px; border-radius: var(--radius-md, 12px); box-shadow: var(--shadow-lg, 0 10px 25px rgba(0,0,0,0.15)); border: 1.5px solid var(--primary-green, #C85A7C); overflow: hidden; display: flex; flex-direction: column;">
         
         <!-- Header -->
         <div style="background: linear-gradient(135deg, #f0fdf4, var(--bg-card, #ffffff)); border-bottom: 1px solid var(--border-light, #e2e8f0); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;">
             <div style="display: flex; align-items: center; gap: 10px;">
-                <div style="width: 36px; height: 36px; border-radius: 50%; background: #dcfce7; color: var(--primary-green, #3F7523); display: flex; align-items: center; justify-content: center; font-size: 16px;">
+                <div style="width: 36px; height: 36px; border-radius: 50%; background: var(--soft-green, #FDF0F4); color: var(--primary-green, #C85A7C); display: flex; align-items: center; justify-content: center; font-size: 16px;">
                     <i class="fa-solid fa-key"></i>
                 </div>
                 <div>
@@ -100,11 +100,11 @@ get_header();
             <form id="formForgotStep1">
                 <div class="form-group" style="margin-bottom: 16px;">
                     <label class="form-label" for="forgotUsername" style="font-weight: 600; font-size: 13.5px; margin-bottom: 6px; display: block;">
-                        <i class="fa-solid fa-user" style="color: var(--primary-green, #3F7523);"></i> Tên Đăng Nhập Hoặc Email (*):
+                        <i class="fa-solid fa-user" style="color: var(--primary-green, #C85A7C);"></i> Tên Đăng Nhập Hoặc Email (*):
                     </label>
                     <input type="text" id="forgotUsername" class="form-input" placeholder="Nhập tên đăng nhập hoặc email tài khoản" required style="width: 100%; height: 42px; font-size: 14px;" />
                     <p style="font-size: 12px; color: var(--text-muted, #64748b); margin: 6px 0 0 0;">
-                        <i class="fa-solid fa-circle-info" style="color: var(--primary-green, #3F7523);"></i> Nhập đúng tên đăng nhập tài khoản của bạn để hệ thống cấp quyền đặt lại mật khẩu mới ngay lập tức.
+                        <i class="fa-solid fa-circle-info" style="color: var(--primary-green, #C85A7C);"></i> Nhập đúng tên đăng nhập tài khoản của bạn để hệ thống cấp quyền đặt lại mật khẩu mới ngay lập tức.
                     </p>
                 </div>
 
@@ -127,7 +127,7 @@ get_header();
 
                 <div class="form-group" style="margin-bottom: 14px;">
                     <label class="form-label" for="forgotNewPassword" style="font-weight: 600; font-size: 13.5px; margin-bottom: 6px; display: block;">
-                        <i class="fa-solid fa-lock" style="color: var(--primary-green, #3F7523);"></i> Mật Khẩu Mới (*):
+                        <i class="fa-solid fa-lock" style="color: var(--primary-green, #C85A7C);"></i> Mật Khẩu Mới (*):
                     </label>
                     <div class="input-with-icon" style="position: relative;">
                         <input type="password" id="forgotNewPassword" class="form-input" placeholder="Tối thiểu 6 ký tự" required minlength="6" style="width: 100%; height: 42px; font-size: 14px;" />
@@ -139,7 +139,7 @@ get_header();
 
                 <div class="form-group" style="margin-bottom: 16px;">
                     <label class="form-label" for="forgotConfirmPassword" style="font-weight: 600; font-size: 13.5px; margin-bottom: 6px; display: block;">
-                        <i class="fa-solid fa-lock-open" style="color: var(--primary-green, #3F7523);"></i> Xác Nhận Mật Khẩu Mới (*):
+                        <i class="fa-solid fa-lock-open" style="color: var(--primary-green, #C85A7C);"></i> Xác Nhận Mật Khẩu Mới (*):
                     </label>
                     <div class="input-with-icon" style="position: relative;">
                         <input type="password" id="forgotConfirmPassword" class="form-input" placeholder="Nhập lại mật khẩu mới" required minlength="6" style="width: 100%; height: 42px; font-size: 14px;" />

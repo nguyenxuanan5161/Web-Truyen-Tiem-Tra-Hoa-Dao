@@ -1,8 +1,8 @@
 <IfModule mod_rewrite.c>
 RewriteEngine On
 RewriteCond %{HTTPS} !=on [OR]
-RewriteCond %{HTTP_HOST} ^www\.muopdangcungcovingot\.io\.vn$ [NC]
-RewriteRule ^(.*)$ https://muopdangcungcovingot.io.vn/$1 [L,R=301,NE]
+RewriteCond %{HTTP_HOST} ^www\.tiemtrahoadao\.io\.vn$ [NC]
+RewriteRule ^(.*)$ https://tiemtrahoadao.io.vn/$1 [L,R=301,NE]
 </IfModule>
 
 <IfModule mod_headers.c>

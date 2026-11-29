@@ -25,7 +25,7 @@ get_header();
             <?php
             $custom_privacy = get_option('muop_page_privacy', '');
             $privacy_updated = get_option('muop_page_privacy_updated', '');
-            $updated_text = !empty($privacy_updated) ? 'Cập nhật lần cuối: ' . date_i18n('d/m/Y', strtotime($privacy_updated)) . ' • Bảo vệ quyền riêng tư người dùng tại Mướp Đắng' : 'Bảo vệ quyền riêng tư và dữ liệu cá nhân của người dùng tại Mướp Đắng';
+            $updated_text = !empty($privacy_updated) ? 'Cập nhật lần cuối: ' . date_i18n('d/m/Y', strtotime($privacy_updated)) . ' • Bảo vệ quyền riêng tư người dùng tại Tiệm Trà Hoa Đào' : 'Bảo vệ quyền riêng tư và dữ liệu cá nhân của người dùng tại Tiệm Trà Hoa Đào';
             ?>
             <p style="font-size: 14px; color: var(--text-muted);">
                 <?php echo esc_html($updated_text); ?>

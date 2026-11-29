@@ -1,67 +1,67 @@
 /*
-Theme Name: Mướp Đắng Cũng Có Vị Ngọt
-Theme URI: https://muopdangcungcovingot.io.vn/
+Theme Name: Tiệm Trà Hoa Đào
+Theme URI: https://tiemtrahoadao.io.vn/
 Author: Antigravity
-Author URI: https://muopdangcungcovingot.io.vn/
-Description: Theme đọc truyện Zhihu mã nguồn mở tông màu xanh lá, xanh bơ, xanh mướp tươi mát. Tích hợp đầy đủ phân quyền Độc Giả, Dịch Giả, Quản Trị Viên (Admin), cổng đăng truyện cho dịch giả, tính lương 8đ/view, kiểm duyệt, gắn link Shopee & TikTok, thống kê click, và chống copy nội dung.
-Version: 2.5.0
+Author URI: https://tiemtrahoadao.io.vn/
+Description: Theme đọc truyện Zhihu mã nguồn mở tông màu hồng hoa đào dịu nhẹ, thanh lịch. Tích hợp đầy đủ phân quyền Độc Giả, Dịch Giả, Quản Trị Viên (Admin), cổng đăng truyện cho dịch giả, tính lương 8đ/view, kiểm duyệt, gắn link Shopee & TikTok, thống kê click, và chống copy nội dung.
+Version: 2.7.0
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 8.0
 Text Domain: muop-dang
-Tags: novel, stories, zhihu, manga, custom-colors, green, responsive
+Tags: novel, stories, zhihu, manga, custom-colors, pink, peach-blossom, responsive
 */
 
-/* Reset & Root Variables */
+/* Reset & Root Variables — Tông Hồng Hoa Đào Dịu Nhẹ */
 :root {
-  --primary-green: #3F7523;
-  --primary-hover: #325E1C;
-  --avocado-green: #689F38;
-  --avocado-light: #8BC34A;
-  --luffa-green: #4E8732;
-  --soft-green: #E8F5E9;
-  --pastel-green: #F1F8E9;
-  --melon-accent: #7CB342;
-  
-  --bg-body: #F4F8F3;
+  --primary-green: #C85A7C;
+  --primary-hover: #B04467;
+  --avocado-green: #E07A9B;
+  --avocado-light: #F2A7BE;
+  --luffa-green: #D46A8B;
+  --soft-green: #FDF0F4;
+  --pastel-green: #FFF6F8;
+  --melon-accent: #E88BA8;
+
+  --bg-body: #FDF9FA;
   --bg-card: #FFFFFF;
-  --bg-card-hover: #FCFDFC;
-  --text-main: #1C2B18;
-  --text-muted: #556B4E;
-  --border-color: #D2E3CD;
-  --border-light: #E4EFE0;
-  
-  --shadow-sm: 0 2px 6px rgba(45, 85, 30, 0.06);
-  --shadow-md: 0 6px 18px rgba(45, 85, 30, 0.08);
-  --shadow-lg: 0 12px 30px rgba(45, 85, 30, 0.12);
-  
+  --bg-card-hover: #FFF9FB;
+  --text-main: #2E1F25;
+  --text-muted: #7A5E68;
+  --border-color: #F0D6DF;
+  --border-light: #F7E8ED;
+
+  --shadow-sm: 0 2px 6px rgba(180, 75, 110, 0.06);
+  --shadow-md: 0 6px 18px rgba(180, 75, 110, 0.08);
+  --shadow-lg: 0 12px 30px rgba(180, 75, 110, 0.12);
+
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 16px;
   --radius-full: 9999px;
-  
+
   --font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
   --header-height: 120px;
 }
 
 [data-theme="dark"] {
-  --primary-green: #6BB343;
-  --primary-hover: #81CA57;
-  --avocado-green: #7EBA45;
-  --avocado-light: #9BD961;
-  --luffa-green: #5E9E39;
-  --soft-green: #1F2B1B;
-  --pastel-green: #192416;
-  --melon-accent: #92CD52;
-  
-  --bg-body: #111810;
-  --bg-card: #182216;
-  --bg-card-hover: #1E2B1C;
-  --text-main: #E2ECE0;
-  --text-muted: #9BB098;
-  --border-color: #273724;
-  --border-light: #202D1E;
-  
+  --primary-green: #E882A2;
+  --primary-hover: #F29BB6;
+  --avocado-green: #DC6E92;
+  --avocado-light: #F5B0C5;
+  --luffa-green: #D4688C;
+  --soft-green: #2A1D23;
+  --pastel-green: #23171D;
+  --melon-accent: #EC94B0;
+
+  --bg-body: #161013;
+  --bg-card: #1F171B;
+  --bg-card-hover: #271D22;
+  --text-main: #F2E6EA;
+  --text-muted: #B59AA4;
+  --border-color: #382830;
+  --border-light: #2C1F26;
+
   --shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 6px 18px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 12px 30px rgba(0, 0, 0, 0.6);

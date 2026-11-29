@@ -350,7 +350,7 @@ if (is_user_logged_in() && $team_id > 0) {
 
     if (muop_is_admin($current_uid)) {
 
-        if (strpos($norm_team, 'mướp đắng') !== false || strpos($norm_team, 'muop dang') !== false) {
+        if (strpos($norm_team, 'tiệm trà hoa đào') !== false || strpos($norm_team, 'tiem tra hoa dao') !== false || strpos($norm_team, 'mướp đắng') !== false || strpos($norm_team, 'muop dang') !== false) {
 
             $can_edit_team = true;
 
@@ -977,7 +977,7 @@ if (is_user_logged_in() && $team_id > 0) {
 
                 <div style="display: flex; gap: 16px; align-items: center; margin-bottom: 16px;">
 
-                    <div class="avatar-preview-circle" style="width: 76px; height: 76px; border-radius: 50%; border: 3px solid #ffffff; overflow: hidden; background: linear-gradient(135deg, var(--primary-green), var(--avocado-green)); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; flex-shrink: 0; box-shadow: 0 4px 12px rgba(63, 117, 35, 0.3);">
+                    <div class="avatar-preview-circle" style="width: 76px; height: 76px; border-radius: 50%; border: 3px solid #ffffff; overflow: hidden; background: linear-gradient(135deg, var(--primary-green), var(--avocado-green)); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; flex-shrink: 0; box-shadow: 0 4px 12px rgba(200, 90, 124, 0.3);">
 
                         <?php if (!empty($team_avatar_url)) : ?>
 
@@ -1273,7 +1273,7 @@ if (is_user_logged_in() && $team_id > 0) {
 
                     <div style="display: flex; gap: 16px; align-items: center;">
 
-                        <div class="avatar-preview-circle" style="width: 88px; height: 88px; border-radius: 50%; border: 3px solid #ffffff; overflow: hidden; background: linear-gradient(135deg, var(--primary-green), var(--avocado-green)); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; flex-shrink: 0; box-shadow: 0 4px 14px rgba(63, 117, 35, 0.32);">
+                        <div class="avatar-preview-circle" style="width: 88px; height: 88px; border-radius: 50%; border: 3px solid #ffffff; overflow: hidden; background: linear-gradient(135deg, var(--primary-green), var(--avocado-green)); color: #ffffff; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: 800; flex-shrink: 0; box-shadow: 0 4px 14px rgba(200, 90, 124, 0.32);">
 
                             <?php if (!empty($team_avatar_url)) : ?>
 

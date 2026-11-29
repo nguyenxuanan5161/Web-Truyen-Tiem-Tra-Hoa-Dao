@@ -46,7 +46,7 @@ $all_genres = get_terms(array('taxonomy' => 'the_loai', 'hide_empty' => false));
 
                 <div class="form-group">
                     <label class="form-label" for="storyTitle">Tên Truyện (*)</label>
-                    <input type="text" id="storyTitle" name="title" class="form-input" placeholder="Ví dụ: Vị Ngọt Mướp Đắng, Sau Khi Chia Tay Em Trở Thành Nữ Thần..." required />
+                    <input type="text" id="storyTitle" name="title" class="form-input" placeholder="Ví dụ: Hương Trà Hoa Đào, Sau Khi Chia Tay Em Trở Thành Nữ Thần..." required />
                 </div>
 
                 <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px;">
@@ -57,7 +57,7 @@ $all_genres = get_terms(array('taxonomy' => 'the_loai', 'hide_empty' => false));
 
                     <div class="form-group">
                         <label class="form-label" for="storyTeam">Team (Dịch Giả)</label>
-                        <input type="text" id="storyTeam" name="team_name" class="form-input" value="<?php echo esc_attr(current_user_can('administrator') ? 'Mướp Đắng Cũng Có Vị Ngọt' : $current_user->display_name); ?>" placeholder="Tên team dịch" <?php echo current_user_can('administrator') ? 'readonly style="background: rgba(0,0,0,0.04); cursor: not-allowed;" title="Admin luôn đăng với vai trò team Mướp Đắng Cũng Có Vị Ngọt"' : ''; ?> />
+                        <input type="text" id="storyTeam" name="team_name" class="form-input" value="<?php echo esc_attr(current_user_can('administrator') ? 'Tiệm Trà Hoa Đào' : $current_user->display_name); ?>" placeholder="Tên team dịch" <?php echo current_user_can('administrator') ? 'readonly style="background: rgba(0,0,0,0.04); cursor: not-allowed;" title="Admin luôn đăng với vai trò team Tiệm Trà Hoa Đào"' : ''; ?> />
                     </div>
                 </div>
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * Header Template for Mướp Đắng Cũng Có Vị Ngọt
+ * Header Template for Tiệm Trà Hoa Đào
  */
 if (!defined('ABSPATH')) exit;
 
@@ -235,7 +235,8 @@ if ($genres === false) {
     <link rel="profile" href="https://gmpg.org/xfn/11">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-icon.png'); ?>">
+    <link rel="icon" type="image/png" href="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-icon.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.6.0')); ?>">
+    <meta name="theme-color" content="#C85A7C">
     <?php
     // Cấu hình Open Graph & Social Share Meta Tags (Facebook, Zalo, Twitter, Telegram)
     $og_site_name = get_bloginfo('name');
@@ -357,10 +358,10 @@ if ($genres === false) {
             <!-- Logo & Web Name -->
             <a href="<?php echo esc_url(home_url('/')); ?>" class="brand-wrapper" title="<?php bloginfo('name'); ?>">
                 <div class="brand-logo brand-avatar">
-                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-icon.png'); ?>" alt="Logo Mướp Đắng" class="brand-icon-img" />
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-icon.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.6.0')); ?>" alt="Logo Tiệm Trà Hoa Đào" class="brand-icon-img" />
                 </div>
                 <div class="brand-text">
-                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-text.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.5.0')); ?>" alt="<?php bloginfo('name'); ?>" class="brand-title-img" />
+                    <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-text.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.6.0')); ?>" alt="<?php bloginfo('name'); ?>" class="brand-title-img" />
                     <h1 class="sr-only"><?php bloginfo('name'); ?></h1>
                 </div>
             </a>
@@ -644,10 +645,10 @@ if ($genres === false) {
     <div class="drawer-header">
         <a href="<?php echo esc_url(home_url('/')); ?>" class="drawer-brand" title="<?php bloginfo('name'); ?>">
             <div class="brand-logo brand-avatar" style="width: 36px; height: 36px;">
-                <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-icon.png'); ?>" alt="Logo Mướp Đắng" class="brand-icon-img" />
+                <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-icon.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.6.0')); ?>" alt="Logo Tiệm Trà Hoa Đào" class="brand-icon-img" />
             </div>
             <div class="brand-text">
-                <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-text.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.5.0')); ?>" alt="<?php bloginfo('name'); ?>" class="brand-title-img" style="height: 32px;" />
+                <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-text.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.6.0')); ?>" alt="<?php bloginfo('name'); ?>" class="brand-title-img" style="height: 32px;" />
             </div>
         </a>
         <button type="button" class="drawer-close-btn" id="drawerCloseBtn" aria-label="Đóng menu">

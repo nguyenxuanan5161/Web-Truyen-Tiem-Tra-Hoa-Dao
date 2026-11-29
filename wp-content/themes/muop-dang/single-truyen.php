@@ -34,7 +34,7 @@ if (empty($team)) {
 
 if (empty($team)) {
 
-    $team = 'Mướp Đắng Cũng Có Vị Ngọt';
+    $team = 'Tiệm Trà Hoa Đào';
 
 }
 
@@ -778,7 +778,7 @@ if (empty($from) && isset($_SERVER['HTTP_REFERER'])) {
 
                     } else {
 
-                        echo '<p>Câu chuyện tình yêu đầy cảm xúc được dịch và biên tập cẩn thận bởi team Mướp Đắng. Chúc các độc giả có những phút giây thư giãn ngọt ngào nhất!</p>';
+                        echo '<p>Câu chuyện tình yêu đầy cảm xúc được dịch và biên tập cẩn thận bởi team Tiệm Trà Hoa Đào. Chúc các độc giả có những phút giây thư giãn ngọt ngào nhất!</p>';
 
                     }
 
@@ -970,7 +970,7 @@ if (empty($from) && isset($_SERVER['HTTP_REFERER'])) {
 
                         <div class="comment-input-wrap">
 
-                            <textarea name="comment" class="comment-textarea" placeholder="Chia sẻ cảm nghĩ của bạn về câu truyện này cùng Mướp nha..." required></textarea>
+                            <textarea name="comment" class="comment-textarea" placeholder="Chia sẻ cảm nghĩ của bạn về câu truyện này cùng Tiệm Trà Hoa Đào nha..." required></textarea>
 
                             <div class="comment-stickers-preview" style="display: none;"></div>
 

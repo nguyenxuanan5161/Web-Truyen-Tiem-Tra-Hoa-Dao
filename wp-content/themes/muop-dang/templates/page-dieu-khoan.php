@@ -25,7 +25,7 @@ get_header();
             <?php
             $custom_terms = get_option('muop_page_terms', '');
             $terms_updated = get_option('muop_page_terms_updated', '');
-            $updated_text = !empty($terms_updated) ? 'Cập nhật lần cuối: ' . date_i18n('d/m/Y', strtotime($terms_updated)) . ' • Website Mướp Đắng Cũng Có Vị Ngọt' : 'Cập nhật lần cuối: Năm 2026 • Website Mướp Đắng Cũng Có Vị Ngọt';
+            $updated_text = !empty($terms_updated) ? 'Cập nhật lần cuối: ' . date_i18n('d/m/Y', strtotime($terms_updated)) . ' • Website Tiệm Trà Hoa Đào' : 'Cập nhật lần cuối: Năm 2026 • Website Tiệm Trà Hoa Đào';
             ?>
             <p style="font-size: 14px; color: var(--text-muted);">
                 <?php echo esc_html($updated_text); ?>
@@ -40,14 +40,14 @@ get_header();
                     1. Chấp Thuận Điều Khoản
                 </h3>
                 <p style="margin-bottom: 16px;">
-                    Bằng việc truy cập, đọc truyện hoặc đăng ký tài khoản tại <strong>Mướp Đắng Cũng Có Vị Ngọt</strong>, bạn đồng ý tuân thủ toàn bộ các quy định và điều khoản được nêu dưới đây. Nếu không đồng ý với bất kỳ phần nào, vui lòng ngưng sử dụng dịch vụ của website.
+                    Bằng việc truy cập, đọc truyện hoặc đăng ký tài khoản tại <strong>Tiệm Trà Hoa Đào</strong>, bạn đồng ý tuân thủ toàn bộ các quy định và điều khoản được nêu dưới đây. Nếu không đồng ý với bất kỳ phần nào, vui lòng ngưng sử dụng dịch vụ của website.
                 </p>
 
                 <h3 style="color: var(--primary-green); font-size: 17px; margin-bottom: 10px;">
                     2. Quyền Sở Hữu Trí Tuệ & Bản Quyền Nội Dung
                 </h3>
                 <p style="margin-bottom: 16px;">
-                    - Mọi bản dịch, tổng hợp và biên tập truyện trên hệ thống thuộc quyền sở hữu của các dịch giả và ban quản trị <em>Mướp Đắng</em>.<br>
+                    - Mọi bản dịch, tổng hợp và biên tập truyện trên hệ thống thuộc quyền sở hữu của các dịch giả và ban quản trị <em>Tiệm Trà Hoa Đào</em>.<br>
                     - Nghiêm cấm mọi hành vi sao chép tự động (cào dữ liệu), đăng tải lại nội dung truyện lên các trang web, diễn đàn khác mà không có sự đồng ý bằng văn bản của dịch giả hoặc ban quản trị.<br>
                     - Website áp dụng cơ chế kỹ thuật chống sao chép để bảo vệ công sức lao động trí tuệ của đội ngũ dịch thuật.
                 </p>

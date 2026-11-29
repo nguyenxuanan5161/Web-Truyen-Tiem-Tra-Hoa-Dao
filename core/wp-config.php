@@ -23,7 +23,7 @@
 if ( ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && strtolower( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) === 'https' )
   || ( isset( $_SERVER['HTTP_X_FORWARDED_SSL'] ) && strtolower( $_SERVER['HTTP_X_FORWARDED_SSL'] ) === 'on' )
   || ( isset( $_SERVER['HTTP_CF_VISITOR'] ) && strpos( $_SERVER['HTTP_CF_VISITOR'], 'https' ) !== false )
-  || ( isset( $_SERVER['HTTP_HOST'] ) && strpos( $_SERVER['HTTP_HOST'], 'muopdangcungcovingot.io.vn' ) !== false )
+  || ( isset( $_SERVER['HTTP_HOST'] ) && strpos( $_SERVER['HTTP_HOST'], 'tiemtrahoadao.io.vn' ) !== false )
 ) {
     $_SERVER['HTTPS'] = 'on';
 }
@@ -125,8 +125,8 @@ $is_ssl = ( ! empty( $_SERVER['HTTPS'] ) && $_SERVER['HTTPS'] !== 'off' )
        || ( isset( $_SERVER['HTTP_X_FORWARDED_PROTO'] ) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https' )
        || ( isset( $_SERVER['SERVER_PORT'] ) && $_SERVER['SERVER_PORT'] == 443 );
 
-$host = isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : 'muopdangcungcovingot.io.vn';
-$protocol = ( $is_ssl || strpos( $host, 'muopdangcungcovingot.io.vn' ) !== false ) ? 'https://' : 'http://';
+$host = isset( $_SERVER['HTTP_HOST'] ) ? $_SERVER['HTTP_HOST'] : 'tiemtrahoadao.io.vn';
+$protocol = ( $is_ssl || strpos( $host, 'tiemtrahoadao.io.vn' ) !== false ) ? 'https://' : 'http://';
 
 if ( $protocol === 'https://' ) {
 	$_SERVER['HTTPS'] = 'on';

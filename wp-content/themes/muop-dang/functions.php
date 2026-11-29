@@ -2,7 +2,7 @@
 
 /**
 
- * Theme Functions & Definitions for Mướp Đắng Cũng Có Vị Ngọt
+ * Theme Functions & Definitions for Tiệm Trà Hoa Đào
 
  */
 
@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 
 if (!defined('MUOP_THEME_VERSION')) {
 
-    define('MUOP_THEME_VERSION', '2.6.0');
+    define('MUOP_THEME_VERSION', '2.7.0');
 
 }
 
@@ -3091,7 +3091,11 @@ function muop_is_story_of_team_muop_dang($story_id) {
 
     $norm = mb_strtolower(trim($team), 'UTF-8');
 
-    if ($norm === 'mướp đắng cũng có vị ngọt' || 
+    if ($norm === 'tiệm trà hoa đào' || 
+
+        $norm === 'tiem tra hoa dao' ||
+
+        $norm === 'mướp đắng cũng có vị ngọt' || 
 
         $norm === 'muop dang cung co vi ngot' ||
 
@@ -3139,15 +3143,21 @@ function muop_get_user_team_url($user_id = 0) {
 
     
 
-    // 1. Nếu là Admin: Kênh team mặc định là "Mướp Đắng Cũng Có Vị Ngọt"
+    // 1. Nếu là Admin: Kênh team mặc định là "Tiệm Trà Hoa Đào"
 
     if ($is_admin) {
 
-        $admin_term = get_term_by('slug', 'muop-dang-cung-co-vi-ngot', 'team_dich');
+        $admin_term = get_term_by('slug', 'tiem-tra-hoa-dao', 'team_dich');
 
         if (!$admin_term) {
 
-            $admin_term = get_term_by('name', 'Mướp Đắng Cũng Có Vị Ngọt', 'team_dich');
+            $admin_term = get_term_by('name', 'Tiệm Trà Hoa Đào', 'team_dich');
+
+        }
+
+        if (!$admin_term) {
+
+            $admin_term = get_term_by('slug', 'muop-dang-cung-co-vi-ngot', 'team_dich');
 
         }
 
@@ -3159,7 +3169,7 @@ function muop_get_user_team_url($user_id = 0) {
 
         }
 
-        return home_url('/team-dich/muop-dang-cung-co-vi-ngot/');
+        return home_url('/team-dich/tiem-tra-hoa-dao/');
 
     }
 
@@ -4625,9 +4635,9 @@ function muop_ajax_submit_story_handler() {
 
     if ($is_admin) {
 
-        // Admin luôn đăng dưới danh xưng team Mướp Đắng Cũng Có Vị Ngọt
+        // Admin luôn đăng dưới danh xưng team Tiệm Trà Hoa Đào
 
-        $team_name = 'Mướp Đắng Cũng Có Vị Ngọt';
+        $team_name = 'Tiệm Trà Hoa Đào';
 
     }
 
@@ -4971,7 +4981,7 @@ function muop_ajax_submit_chapter_handler() {
 
         } else {
 
-            wp_send_json_error(array('message' => 'Admin chỉ có quyền thêm/sửa chương của team Mướp Đắng Cũng Có Vị Ngọt hoặc trên trang Quản Trị Hệ Thống!'));
+            wp_send_json_error(array('message' => 'Admin chỉ có quyền thêm/sửa chương của team Tiệm Trà Hoa Đào hoặc trên trang Quản Trị Hệ Thống!'));
 
         }
 
@@ -6186,7 +6196,7 @@ function muop_ajax_admin_action_handler() {
 
                 $terms = wp_get_post_terms($story_id, 'team_dich');
 
-                $team_name = !empty($terms) ? $terms[0]->name : 'Mướp Đắng';
+                $team_name = !empty($terms) ? $terms[0]->name : 'Tiệm Trà Hoa Đào';
 
             }
 
@@ -14736,7 +14746,7 @@ function muop_disable_all_rss_feeds() {
 
     wp_die(
 
-        __('Kênh RSS đã bị vô hiệu hóa để bảo vệ bản quyền tác phẩm. Mời bạn đọc truyện trực tiếp tại website Mướp Đắng!', 'muop-dang'),
+        __('Kênh RSS đã bị vô hiệu hóa để bảo vệ bản quyền tác phẩm. Mời bạn đọc truyện trực tiếp tại website Tiệm Trà Hoa Đào!', 'muop-dang'),
 
         __('RSS Feed Disabled', 'muop-dang'),
 
@@ -14774,7 +14784,7 @@ remove_action('wp_head', 'feed_links_extra', 3);
 
 add_filter('robots_txt', function($output, $public) {
 
-    $custom = "\n# [Bảo vệ bản quyền] Quy tắc chặn Crawler & Bot của Mướp Đắng\n";
+    $custom = "\n# [Bảo vệ bản quyền] Quy tắc chặn Crawler & Bot của Tiệm Trà Hoa Đào\n";
 
     $custom .= "User-agent: *\n";
 
@@ -14864,7 +14874,7 @@ add_filter('the_content', function($content) {
 
 
 
-    $watermark = '<span class="muop-copy-decoy" aria-hidden="true" style="display:none!important;font-size:0!important;height:0!important;width:0!important;opacity:0!important;position:absolute!important;left:-9999px!important;user-select:none!important;">[Nội dung được bảo hộ độc quyền tại website Mướp Đắng - muopdang.com]</span>';
+    $watermark = '<span class="muop-copy-decoy" aria-hidden="true" style="display:none!important;font-size:0!important;height:0!important;width:0!important;opacity:0!important;position:absolute!important;left:-9999px!important;user-select:none!important;">[Nội dung được bảo hộ độc quyền tại website Tiệm Trà Hoa Đào - tiemtrahoadao.io.vn]</span>';
 
 
 
@@ -15824,7 +15834,7 @@ function muop_ajax_get_story_audio_list_handler() {
 
         $t_user = get_userdata($translator_id);
 
-        $team_name = $t_user ? $t_user->display_name : 'Mướp Đắng';
+        $team_name = $t_user ? $t_user->display_name : 'Tiệm Trà Hoa Đào';
 
     }
 
@@ -18467,9 +18477,9 @@ function muop_stamp_web_logo_on_qr($qr_source, $output_file) {
 
 
 
-    // Vẽ viền nhẹ màu xanh mướp đắng quanh logo (#16a34a)
+    // Vẽ viền nhẹ màu hồng hoa đào quanh logo (#C85A7C)
 
-    $green = imagecolorallocate($qr_img, 22, 163, 74);
+    $green = imagecolorallocate($qr_img, 200, 90, 124);
 
     imagearc($qr_img, $cx, $cy, $logo_size + $pad * 2, $logo_size + $pad * 2, 0, 360, $green);
 
@@ -18728,7 +18738,7 @@ function muop_ajax_get_team_donate_info_handler() {
 
     if (empty($team_name)) {
 
-        $team_name = 'Mướp Đắng';
+        $team_name = 'Tiệm Trà Hoa Đào';
 
     }
 

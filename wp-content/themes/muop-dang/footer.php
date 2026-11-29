@@ -1,6 +1,6 @@
 <?php
 /**
- * Footer Template for Mướp Đắng Cũng Có Vị Ngọt
+ * Footer Template for Tiệm Trà Hoa Đào
  */
 if (!defined('ABSPATH')) exit;
 ?>
@@ -13,17 +13,17 @@ if (!defined('ABSPATH')) exit;
             <div class="footer-brand">
                 <a href="<?php echo esc_url(home_url('/')); ?>" class="brand-wrapper footer-brand-wrapper" title="<?php bloginfo('name'); ?>">
                     <div class="brand-text">
-                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-text.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.5.0')); ?>" alt="<?php bloginfo('name'); ?>" class="footer-logo-img" />
+                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-text.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.6.0')); ?>" alt="<?php bloginfo('name'); ?>" class="footer-logo-img" />
                     </div>
                 </a>
                 <p class="footer-slogan">
-                    Mướp Đắng Cũng Có Vị Ngọt – nơi tâm hồn bạn được thả lỏng cùng với những câu truyện mà Mướp mang đến cho bạn.
+                    Tiệm Trà Hoa Đào – nơi tâm hồn bạn được thả lỏng cùng những tách trà thơm và câu chuyện ngọt ngào mà Tiệm mang đến cho bạn.
                 </p>
             </div>
         </div>
 
         <div class="footer-bottom">
-            <p>Copyright © 2026 Mướp Đắng Cũng Có Vị Ngọt. All right reserved.</p>
+            <p>Copyright © 2026 Tiệm Trà Hoa Đào. All right reserved.</p>
         </div>
     </div>
 </footer>
@@ -65,10 +65,10 @@ if (!defined('ABSPATH')) exit;
         <div class="shopee-modal-icon">
             <i class="fa-solid fa-gift"></i>
         </div>
-        <h3 class="shopee-modal-title">Ủng Hộ Mướp Đắng Nhé! 🌱</h3>
+        <h3 class="shopee-modal-title">Ủng Hộ Tiệm Trà Hoa Đào Nhé! 🌸</h3>
         
         <div class="shopee-modal-msg">
-            <p style="margin-bottom: 8px;"><strong>Để giúp Mướp có thể duy trì web lâu dài mọi người click vào link này nha.</strong></p>
+            <p style="margin-bottom: 8px;"><strong>Để giúp Tiệm có thể duy trì web lâu dài mọi người click vào link này nha.</strong></p>
             <p style="font-size: 13px; color: var(--text-muted); margin: 0;">Bạn cần nhấn mở link Shopee dưới đây để hệ thống tự động mở khóa chương truyện này cho bạn đọc tiếp nhé!</p>
         </div>
 

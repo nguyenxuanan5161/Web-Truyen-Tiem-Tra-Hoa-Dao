@@ -395,7 +395,7 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
             <div class="admin-db-brand">
                 <a href="<?php echo esc_url(home_url('/')); ?>" class="admin-db-brand-link" title="Về trang chủ">
                     <div class="admin-db-brand-avatar">
-                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-icon.png'); ?>" alt="Logo Mướp Đắng" class="admin-db-logo-img" />
+                        <img src="<?php echo esc_url(get_template_directory_uri() . '/assets/images/logo-icon.png?v=' . (defined('MUOP_THEME_VERSION') ? MUOP_THEME_VERSION : '2.7.0')); ?>" alt="Logo Tiệm Trà Hoa Đào" class="admin-db-logo-img" />
                     </div>
                     <div class="admin-db-brand-text">
                         <div class="admin-db-brand-title">MƯỚP ĐẮNG</div>
@@ -839,7 +839,7 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                                             $st_team = !empty($team_terms) ? $team_terms[0]->name : '';
                                         }
                                         if (empty($st_team)) {
-                                            $st_team = 'Mướp Đắng';
+                                            $st_team = 'Tiệm Trà Hoa Đào';
                                         }
 
                                         // URL trang team dịch
@@ -1276,7 +1276,7 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                                             $top_team = get_post_meta($st_top->ID, '_truyen_team', true);
                                             if (empty($top_team)) {
                                                 $top_terms = wp_get_post_terms($st_top->ID, 'team_dich');
-                                                $top_team = !empty($top_terms) ? $top_terms[0]->name : 'Mướp Đắng';
+                                                $top_team = !empty($top_terms) ? $top_terms[0]->name : 'Tiệm Trà Hoa Đào';
                                             }
                                             $traffic_pct = $total_views_all > 0 ? round(($top_views / $total_views_all) * 100, 1) : 0;
                                         ?>
@@ -2961,7 +2961,7 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                      ================================================================= -->
                 <section id="admTabSalaries" class="dash-tab-pane">
                     <?php $rate = (int) get_option('muop_salary_rate', 8); ?>
-                    <div style="background: linear-gradient(135deg, #E8F5E9, #DCEDC8); padding: 16px 20px; border-radius: var(--radius-md); margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+                    <div style="background: linear-gradient(135deg, #FFF0F5, #FCE4EC); padding: 16px 20px; border-radius: var(--radius-md); margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
                         <div>
                             <h3 style="font-size: 16px; font-weight: 800; color: var(--primary-green); margin: 0;">
                                 <i class="fa-solid fa-calculator"></i> Bảng Kê Quyết Toán Nhuận Bút Dịch Giả
@@ -4103,7 +4103,7 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
             <!-- 4. FOOTER CỦA MAIN WORKSPACE THEO ĐÚNG ẢNH 2 -->
             <footer class="admin-db-footer">
                 <div class="admin-db-footer-left">
-                    <span>© <?php echo date('Y'); ?> <strong>Mướp Đắng Web Novel</strong></span>
+                    <span>© <?php echo date('Y'); ?> <strong>Tiệm Trà Hoa Đào Web Novel</strong></span>
                     <span class="admin-db-footer-divider">•</span>
                     <span>Hệ Thống Quản Trị Cơ Sở Dữ Liệu CMS</span>
                 </div>

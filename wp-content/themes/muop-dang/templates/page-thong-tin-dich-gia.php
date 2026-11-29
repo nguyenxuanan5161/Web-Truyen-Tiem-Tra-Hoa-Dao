@@ -323,7 +323,7 @@ if (!empty($story_ids)) {
                 <?php else : ?>
                     <!-- ĐÚNG GIAO DIỆN Ở ẢNH 2 KHI CHƯA CÓ LƯỢT THANH TOÁN NÀO -->
                     <div style="text-align: center; padding: 40px 20px; background: var(--pastel-green); border-radius: var(--radius-sm); color: var(--text-muted); margin: 10px 0;">
-                        <div style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 32px; background: #689f38; color: #fff; border-radius: 4px; font-size: 18px; font-weight: 800; margin-bottom: 12px;">
+                        <div style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 32px; background: var(--avocado-green, #E07A9B); color: #fff; border-radius: 4px; font-size: 18px; font-weight: 800; margin-bottom: 12px;">
                             $=
                         </div>
                         <p style="margin: 0; font-size: 13.5px; color: #374151;">Chưa có lượt thanh toán nào. Admin sẽ chuyển tiền và gửi bill đính kèm vào cuối mỗi chu kỳ đối soát!</p>

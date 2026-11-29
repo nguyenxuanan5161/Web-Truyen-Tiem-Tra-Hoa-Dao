@@ -1031,7 +1031,7 @@
           const limit = Math.min(3, words.length);
           const firstWords = words.slice(0, limit).join(' ');
           
-          return firstWords + '... [Nội dung đã được bảo hộ bản quyền bởi Mướp Đắng - Không sao chép toàn bộ]';
+          return firstWords + '... [Nội dung đã được bảo hộ bản quyền bởi Tiệm Trà Hoa Đào - Không sao chép toàn bộ]';
         });
         
         return processed.filter(Boolean).join('\n\n');
@@ -4061,9 +4061,9 @@
             $('#storyDetailTitle').text(data.title);
             $('#storyDetailAuthor').text(data.author_name || 'Chưa cập nhật');
             if (data.team_url) {
-              $('#storyDetailTeam').html('<a href="' + data.team_url + '" target="_blank" class="db-team-link"><i class="fa-solid fa-users" style="font-size:11px;margin-right:4px;color:#8b5cf6;"></i><span>' + (data.team_name || 'Mướp Đắng') + '</span> <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px;opacity:0.6;margin-left:3px;"></i></a>');
+              $('#storyDetailTeam').html('<a href="' + data.team_url + '" target="_blank" class="db-team-link"><i class="fa-solid fa-users" style="font-size:11px;margin-right:4px;color:#8b5cf6;"></i><span>' + (data.team_name || 'Tiệm Trà Hoa Đào') + '</span> <i class="fa-solid fa-arrow-up-right-from-square" style="font-size:10px;opacity:0.6;margin-left:3px;"></i></a>');
             } else {
-              $('#storyDetailTeam').text(data.team_name || 'Mướp Đắng');
+              $('#storyDetailTeam').text(data.team_name || 'Tiệm Trà Hoa Đào');
             }
             $('#storyDetailPostedBy').text(data.posted_by || 'Không rõ');
             $('#storyDetailGenres').text(data.genres || 'Chưa phân loại');

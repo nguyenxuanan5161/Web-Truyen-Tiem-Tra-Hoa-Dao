@@ -46,7 +46,7 @@ $user_bio     = get_user_meta($user_id, 'description', true);
 
 $preset_avatars = array(
 
-    get_template_directory_uri() . '/assets/images/logo-icon.png' => 'Bé Mướp Đắng',
+    get_template_directory_uri() . '/assets/images/logo-icon.png' => 'Tiệm Trà Hoa Đào',
 
     'https://api.dicebear.com/7.x/bottts/svg?seed=' . urlencode($current_user->user_login) . '&backgroundColor=b6e3f4,c0aede,d1d4f9' => 'Robot Đáng Yêu',
 

@@ -75,7 +75,7 @@ $custom_avatar = function_exists('muop_normalize_url') ? muop_normalize_url($cus
         <div id="tabReadingSettings" class="profile-form-card" style="margin-top: 24px;">
             <div class="form-section-header">
                 <h3><i class="fa-solid fa-sliders"></i> Cài Đặt Giao Diện Đọc Truyện</h3>
-                <p>Tùy biến cỡ chữ, kiểu phông, khoảng cách đoạn và màu sắc đọc truyện ưa thích. Cài đặt được lưu tự động và áp dụng cho mọi bộ truyện bạn đọc trên Mướp Đắng.</p>
+                <p>Tùy biến cỡ chữ, kiểu phông, khoảng cách đoạn và màu sắc đọc truyện ưa thích. Cài đặt được lưu tự động và áp dụng cho mọi bộ truyện bạn đọc trên Tiệm Trà Hoa Đào.</p>
             </div>
 
             <div id="profileReadingSettingsAlert"></div>
@@ -93,7 +93,7 @@ $custom_avatar = function_exists('muop_normalize_url') ? muop_normalize_url($cus
                     <h4 class="preview-title" id="previewTitle">Chương 1: Khởi Đầu Mới</h4>
                     <div class="preview-body-text" id="previewBodyText">
                         <p>Mỗi câu chuyện mở ra một thế giới đầy màu sắc và cảm xúc. Khung xem trước này giúp bạn kiểm tra độ tương phản, kiểu chữ và kích thước hiển thị phù hợp nhất với thị giác của mình.</p>
-                        <p>Chúc bạn có những phút giây đọc truyện thật thư thái và trọn vẹn tại Mướp Đắng!</p>
+                        <p>Chúc bạn có những phút giây đọc truyện thật thư thái và trọn vẹn tại Tiệm Trà Hoa Đào!</p>
                     </div>
                 </div>
             </div>
