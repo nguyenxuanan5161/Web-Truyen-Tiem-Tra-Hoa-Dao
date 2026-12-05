@@ -29,7 +29,7 @@ $query = new WP_Query(array(
 
         <div class="section-header">
             <h1 class="section-title">
-                <i class="fa-solid fa-fire-flame-curved"></i> Truyện Hot
+                <?php echo function_exists('muop_christmas_gift_icon') ? muop_christmas_gift_icon() : '<i class="fa-solid fa-gift"></i>'; ?> Truyện Hot
             </h1>
         </div>
 

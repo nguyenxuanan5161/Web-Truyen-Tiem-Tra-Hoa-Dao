@@ -9,27 +9,40 @@ get_header();
 ?>
 
 <div class="container">
-    <!-- Welcome / Hero Banner -->
-    <div class="welcome-banner">
-        <div class="banner-content">
-            <h2>Chào Mừng Đến Với Mướp Đắng Cũng Có Vị Ngọt <i class="fa-solid fa-seedling" style="color: var(--avocado-green);"></i></h2>
-            <p>Một góc nhỏ dành cho những ai đam mê đọc truyện, đến rồi hãy ở lại ghé thăm góc nhỏ này của Mướp nha, chúc các bạn đọc truyện vui vẻ.</p>
-        </div>
-        <div class="banner-actions">
-            <a href="<?php echo esc_url(home_url('/truyen-hot/')); ?>" class="btn btn-primary">
-                <i class="fa-solid fa-fire"></i> Khám Phá Truyện Hot
-            </a>
-            <a href="<?php echo esc_url(home_url('/the-loai/')); ?>" class="btn btn-secondary">
-                <i class="fa-solid fa-list-ul"></i> Tất Cả Thể Loại
-            </a>
+    <?php
+    $home_marquee = function_exists('muop_get_home_marquee_settings') ? muop_get_home_marquee_settings() : array(
+        'enabled' => true,
+        'text'    => 'Chúc các bạn có một mùa Giáng Sinh an lành và vui vẻ',
+        'sep'     => '❄️ 🎄 ✨',
+        'speed'   => 16,
+    );
+    if (!empty($home_marquee['enabled']) && $home_marquee['text'] !== '') :
+    ?>
+    <!-- Welcome / Animated Marquee Banner (Admin-editable) -->
+    <div class="welcome-banner welcome-christmas-marquee" aria-label="Thông báo trang chủ">
+        <span class="christmas-marquee-badge" aria-hidden="true">
+            <i class="fa-regular fa-snowflake"></i>
+        </span>
+        <div class="christmas-marquee-viewport">
+            <div class="christmas-marquee-track" style="animation-duration: <?php echo (int) $home_marquee['speed']; ?>s;">
+                <span class="christmas-marquee-text"><?php echo esc_html($home_marquee['text']); ?></span>
+                <?php if (!empty($home_marquee['sep'])) : ?>
+                    <span class="christmas-marquee-sep" aria-hidden="true"><?php echo esc_html($home_marquee['sep']); ?></span>
+                <?php endif; ?>
+                <span class="christmas-marquee-text" aria-hidden="true"><?php echo esc_html($home_marquee['text']); ?></span>
+                <?php if (!empty($home_marquee['sep'])) : ?>
+                    <span class="christmas-marquee-sep" aria-hidden="true"><?php echo esc_html($home_marquee['sep']); ?></span>
+                <?php endif; ?>
+            </div>
         </div>
     </div>
+    <?php endif; ?>
 
     <!-- 1. MỤC TRUYỆN ĐỀ CỬ (TỐI ĐA 12 TRUYỆN - KÉO QUA LẠI) -->
     <section class="section-block section-nominated-carousel">
         <div class="section-header">
             <h2 class="section-title">
-                <i class="fa-solid fa-star"></i> Truyện Đề Cử
+                <?php echo function_exists('muop_christmas_gift_icon') ? muop_christmas_gift_icon() : '<i class="fa-solid fa-gift"></i>'; ?> Truyện Đề Cử
             </h2>
             <div class="carousel-nav-arrows">
                 <button type="button" class="carousel-arrow-btn carousel-prev" id="btnNominatedPrev" aria-label="Kéo sang trái">
@@ -85,7 +98,7 @@ get_header();
     <section class="section-block">
         <div class="section-header">
             <h2 class="section-title">
-                <i class="fa-solid fa-clock-rotate-left"></i> Truyện Mới Cập Nhật
+                <?php echo function_exists('muop_christmas_gift_icon') ? muop_christmas_gift_icon() : '<i class="fa-solid fa-gift"></i>'; ?> Truyện Mới Cập Nhật
             </h2>
             <a href="<?php echo esc_url(home_url('/truyen-moi/')); ?>" class="section-view-all">
                 Xem thêm
@@ -118,7 +131,7 @@ get_header();
     <section class="section-block">
         <div class="section-header">
             <h2 class="section-title">
-                <i class="fa-solid fa-fire-flame-curved"></i> Truyện Hot
+                <?php echo function_exists('muop_christmas_gift_icon') ? muop_christmas_gift_icon() : '<i class="fa-solid fa-gift"></i>'; ?> Truyện Hot
             </h2>
             <a href="<?php echo esc_url(home_url('/truyen-hot/')); ?>" class="section-view-all">
                 Xem thêm
@@ -152,7 +165,7 @@ get_header();
     <section class="section-block">
         <div class="section-header">
             <h2 class="section-title">
-                <i class="fa-solid fa-circle-check"></i> Truyện Full
+                <?php echo function_exists('muop_christmas_gift_icon') ? muop_christmas_gift_icon() : '<i class="fa-solid fa-gift"></i>'; ?> Truyện Full
             </h2>
             <a href="<?php echo esc_url(home_url('/truyen-full/')); ?>" class="section-view-all">
                 Xem thêm

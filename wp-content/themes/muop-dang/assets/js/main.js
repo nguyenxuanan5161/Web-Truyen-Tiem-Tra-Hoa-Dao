@@ -493,10 +493,13 @@
     // Cập nhật link Shopee vào modal hiển thị
     applyAlternatingShopeeLink() {
       const chosenUrl = this.getAlternatingShopeeUrl();
+      const isSecond = (typeof muopConfig !== 'undefined' && muopConfig.shopeeUrl2 && chosenUrl === muopConfig.shopeeUrl2.trim());
+      const variant = isSecond ? 'shopee_2' : 'shopee_1';
       const $btn = $('#btnShopeeUnlock');
       if ($btn.length) {
         $btn.attr('href', chosenUrl);
         $btn.data('active-url', chosenUrl);
+        $btn.data('link-variant', variant);
       }
       return chosenUrl;
     },
@@ -515,17 +518,117 @@
       } catch (e) {}
     },
 
+    // Hiển thị Popup Shopee khi nhấn Nghe Audio (Đồng bộ 100% giống Hình 2)
+    showAudioShopeePopup(storyId, storyTitle, callback) {
+      if (this.isAudioExempt(storyId)) {
+        if (typeof callback === 'function') callback();
+        return;
+      }
+      this.pendingUnlock = {
+        type: 'audio',
+        storyId: parseInt(storyId, 10) || 0,
+        storyTitle: storyTitle || '',
+        callback: callback
+      };
+
+      // Giữ giao diện và nội dung popup Shopee đồng nhất 100% giống Hình 2
+      this.resetShopeeModalText();
+
+      this.applyAlternatingShopeeLink();
+      $('#shopeeGatekeeperModal').css('display', 'flex').hide().fadeIn(250);
+    },
+
+    // Khôi phục giao diện mặc định của modal Shopee (cho đọc truyện)
+    resetShopeeModalText() {
+      const $icon = $('#shopeeModalIcon');
+      if ($icon.length) {
+        $icon.html('<i class="fa-solid fa-gift"></i>');
+      }
+      const $title = $('#shopeeModalTitle');
+      if ($title.length) {
+        $title.html('Ủng Hộ Mướp Đắng Nhé! 🌱');
+      }
+      const $msg = $('#shopeeModalMsg');
+      if ($msg.length) {
+        $msg.html(
+          '<p style="margin-bottom: 8px;"><strong>Để giúp Mướp có thể duy trì web lâu dài mọi người click vào link này nha.</strong></p>' +
+          '<p style="font-size: 13px; color: var(--text-muted); margin: 0;">Bạn cần nhấn mở link Shopee dưới đây để hệ thống tự động mở khóa chương truyện này cho bạn đọc tiếp nhé!</p>'
+        );
+      }
+      const $btnText = $('#shopeeModalBtnText');
+      if ($btnText.length) {
+        $btnText.text('Nhấn Vào Đây Để Mở Khóa Đọc Tiếp');
+      }
+      const $note = $('#shopeeModalNote');
+      if ($note.length) {
+        $note.html(
+          '<i class="fa-solid fa-circle-check" style="color: var(--primary-green);"></i> Chỉ cần 1 lượt click ủng hộ, chương truyện sẽ được mở khóa ngay lập tức!'
+        );
+      }
+    },
+
+    // Đánh dấu đã mở khóa audio cho bộ truyện
+    markAudioUnlocked(storyId) {
+      try {
+        if (storyId) {
+          localStorage.setItem('muop_unlocked_audio_' + storyId, 'true');
+          sessionStorage.setItem('muop_unlocked_audio_' + storyId, 'true');
+        }
+      } catch (e) {}
+    },
+
+    // Kiểm tra quyền miễn popup link audio (Admin luôn miễn; Dịch giả miễn với truyện của chính mình)
+    isAudioExempt(storyId) {
+      const sid = parseInt(storyId, 10) || 0;
+      if (typeof muopConfig !== 'undefined' && muopConfig) {
+        if (muopConfig.isAdmin) {
+          return true;
+        }
+        if (muopConfig.isTranslator && sid && Array.isArray(muopConfig.userStoryIds)) {
+          if (muopConfig.userStoryIds.indexOf(sid) !== -1) {
+            return true;
+          }
+        }
+      }
+      if (sid) {
+        const ownWrap = document.querySelector(
+          `.chapter-reading-wrapper[data-story-id="${sid}"][data-is-own-story="1"], .story-detail-wrapper[data-story-id="${sid}"][data-is-own-story="1"]`
+        );
+        if (ownWrap) {
+          return true;
+        }
+      }
+      return false;
+    },
+
+    // Kiểm tra xem đã mở khóa audio cho truyện chưa
+    isAudioUnlocked(storyId) {
+      if (this.isAudioExempt(storyId)) {
+        return true;
+      }
+      try {
+        if (storyId) {
+          if (sessionStorage.getItem('muop_unlocked_audio_' + storyId) === 'true' ||
+              localStorage.getItem('muop_unlocked_audio_' + storyId) === 'true') {
+            return true;
+          }
+        }
+      } catch (e) {}
+      return false;
+    },
+
     init() {
-      // 1. ADMIN: Tuyệt đối không bao giờ hiển thị popup Shopee hay khóa chương
+      this.applyAlternatingShopeeLink();
+      this.bindUnlockButton();
+
+      // 1. ADMIN: Tuyệt đối không bao giờ bị khóa chương đọc truyện tự động
       if (typeof muopConfig !== 'undefined' && muopConfig.isAdmin) {
         $('.chapter-content-box').removeClass('chapter-locked chapter-locked-init');
-        $('#shopeeGatekeeperModal').remove();
+        // Không xóa #shopeeGatekeeperModal để hỗ trợ popup Shopee Audio và kiểm tra
         return;
       }
 
-      this.applyAlternatingShopeeLink();
       this.bindChapterListInterceptors();
-      this.bindUnlockButton();
       this.checkChapterLock();
     },
 
@@ -602,14 +705,18 @@
       // 3. Nút đóng modal Shopee
       $(document).on('click', '#btnCloseShopeeModal', function(e) {
         e.preventDefault();
-        $('#shopeeGatekeeperModal').fadeOut(200);
+        $('#shopeeGatekeeperModal').fadeOut(200, function() {
+          AffiliateManager.resetShopeeModalText();
+        });
         AffiliateManager.pendingUnlock = null;
       });
 
       // 4. Click ra nền mờ đóng modal
       $(document).on('click', '#shopeeGatekeeperModal', function(e) {
         if (e.target === this) {
-          $(this).fadeOut(200);
+          $(this).fadeOut(200, function() {
+            AffiliateManager.resetShopeeModalText();
+          });
           AffiliateManager.pendingUnlock = null;
         }
       });
@@ -623,6 +730,32 @@
         const shopeeUrl = $btn.data('active-url') || $btn.attr('href') || (typeof muopConfig !== 'undefined' && muopConfig.shopeeUrl) || 'https://s.shopee.vn/5q8lDzjzRv';
 
         const pending = AffiliateManager.pendingUnlock;
+
+        // XỬ LÝ RIÊNG CHO MỞ KHÓA AUDIO:
+        if (pending && pending.type === 'audio') {
+          const sId = pending.storyId || 0;
+          const cb = pending.callback;
+
+          // 1. Ghi nhận lượt click Shopee cho audio qua AJAX
+          const audioVariant = $('#btnShopeeUnlock').data('link-variant') || 'shopee_1';
+          AffiliateManager.trackClick('shopee', shopeeUrl, sId, 0, audioVariant);
+
+          // 2. Đánh dấu đã mở khóa audio cho truyện
+          AffiliateManager.markAudioUnlocked(sId);
+
+          // 3. Đóng popup Shopee và khôi phục text
+          $('#shopeeGatekeeperModal').fadeOut(250, function() {
+            AffiliateManager.resetShopeeModalText();
+          });
+          AffiliateManager.pendingUnlock = null;
+
+          // 4. Kích hoạt mở trình phát audio ngay lập tức
+          if (typeof cb === 'function') {
+            cb();
+          }
+          return;
+        }
+
         let storyId = 0;
         let chapterId = 0;
         let chapNum = 1;
@@ -641,7 +774,8 @@
         }
 
         // 1. Ghi nhận lượt click Shopee qua AJAX
-        AffiliateManager.trackClick('shopee', shopeeUrl, storyId, chapNum);
+        const linkVariant = $(this).data('link-variant') || ((typeof muopConfig !== 'undefined' && muopConfig.shopeeUrl2 && shopeeUrl === muopConfig.shopeeUrl2.trim()) ? 'shopee_2' : 'shopee_1');
+        AffiliateManager.trackClick('shopee', shopeeUrl, storyId, chapNum, linkVariant);
 
         // 2. Đánh dấu đã mở khóa vĩnh viễn (localStorage & sessionStorage) -> Chỉ cần nhấn 1 lần!
         AffiliateManager.markUnlocked(storyId, chapterId, chapNum);
@@ -722,7 +856,7 @@
     },
 
     // Track click via AJAX
-    trackClick(type, url, storyId, chapterNum) {
+    trackClick(type, url, storyId, chapterNum, variant) {
       if (typeof muopConfig === 'undefined' || !muopConfig.ajaxUrl) return;
       $.ajax({
         url: muopConfig.ajaxUrl,
@@ -730,6 +864,7 @@
         data: {
           action: 'muop_track_click',
           link_type: type,
+          link_variant: variant || '',
           url: url,
           story_id: storyId || 0,
           chapter_num: chapterNum || 0
@@ -737,6 +872,7 @@
       });
     }
   };
+  window.AffiliateManager = AffiliateManager;
 
   // 3.1 TIKTOK SHOP HIDDEN BACKGROUND JUMP MANAGER
   const TikTokJumpManager = {
@@ -1500,6 +1636,30 @@
         if (!hasDragged) {
           $('.site-header').removeClass('header-hidden-reading');
           window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      });
+
+      // Click event cho nút Nghe / Tạm dừng Audio chương (Tai nghe nổi)
+      $('#btnFloatingAudioToggle, .btn-floating-audio-play').on('click', (e) => {
+        e.preventDefault();
+        if (!hasDragged) {
+          if (typeof window.muopToggleFloatingAudio === 'function') {
+            window.muopToggleFloatingAudio(e);
+          } else {
+            const $mainAudioBtn = $('#btnPlayCurrentChapterAudio');
+            if ($mainAudioBtn.length) {
+              $mainAudioBtn.click();
+            } else {
+              const audioEl = document.getElementById('currentChapterAudioEl');
+              if (audioEl) {
+                if (audioEl.paused) {
+                  audioEl.play().catch(() => {});
+                } else {
+                  audioEl.pause();
+                }
+              }
+            }
+          }
         }
       });
 
@@ -2462,7 +2622,8 @@
         if (!file || !file.type || !file.type.match(/^image\//i)) {
           return callback(file);
         }
-        if (file.size <= 150 * 1024) {
+        // Nếu file đã là WebP và dung lượng dưới 120KB thì không cần nén lại
+        if (file.size <= 120 * 1024 && file.type === 'image/webp') {
           return callback(file);
         }
         try {
@@ -2471,34 +2632,38 @@
             const img = new Image();
             img.onload = function() {
               try {
-                const maxDim = 800;
+                // Tối ưu kích thước chuẩn cho bìa truyện (Tỷ lệ 2:3 sắc nét trên màn hình Retina)
+                const maxW = 800;
+                const maxH = 1200;
                 let w = img.width;
                 let h = img.height;
-                if (w > maxDim || h > maxDim) {
-                  if (w > h) {
-                    h = Math.round((h * maxDim) / w);
-                    w = maxDim;
-                  } else {
-                    w = Math.round((w * maxDim) / h);
-                    h = maxDim;
-                  }
+                if (w > maxW || h > maxH) {
+                  const ratio = Math.min(maxW / w, maxH / h);
+                  w = Math.round(w * ratio);
+                  h = Math.round(h * ratio);
                 }
                 const canvas = document.createElement('canvas');
                 canvas.width = w;
                 canvas.height = h;
                 const ctx = canvas.getContext('2d');
+                // Bật thuật toán làm mịn đồ họa cao cấp để nét vẽ và viền chữ không bị răng cưa / nhòe
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
                 ctx.drawImage(img, 0, 0, w, h);
+
+                // Ưu tiên nén sang chuẩn WebP chất lượng 85% (siêu nhẹ mà không vỡ hình)
                 canvas.toBlob(function(blob) {
-                  if (blob && blob.size < file.size) {
-                    const newFile = new File([blob], file.name.replace(/\.[^.]+$/, '.jpg'), {
-                      type: 'image/jpeg',
+                  if (blob && (blob.size < file.size || file.type !== 'image/webp')) {
+                    const newName = file.name.replace(/\.[^.]+$/, '') + '.webp';
+                    const newFile = new File([blob], newName, {
+                      type: 'image/webp',
                       lastModified: Date.now()
                     });
                     callback(newFile);
                   } else {
                     callback(file);
                   }
-                }, 'image/jpeg', 0.82);
+                }, 'image/webp', 0.85);
               } catch(err) {
                 callback(file);
               }
@@ -2812,7 +2977,7 @@
         $btn.addClass('active');
 
         $picker.find('.sticker-tab-pane').removeClass('active');
-        $picker.find('#pane-' + set).addClass('active');
+        $picker.find(`.sticker-tab-pane[data-pane="${set}"], #pane-${set}`).addClass('active');
       });
 
       // Click sticker item to insert into textarea
@@ -2854,9 +3019,63 @@
       });
 
       // Live update preview on textarea typing
-      $(document).on('input propertychange', '#formPostComment textarea[name="comment"]', function() {
+      $(document).on('input propertychange', '#formPostComment textarea[name="comment"], .comment-reply-form textarea[name="comment"]', function() {
         const $form = $(this).closest('form');
         CommentManager.updatePreview($form);
+      });
+
+      // Open inline reply form on a comment
+      $(document).on('click', '.btn-reply-comment', function(e) {
+        e.preventDefault();
+        const $btn = $(this);
+
+        if (!muopConfig.isLoggedIn) {
+          if (typeof muopAlert === 'function') {
+            muopAlert('Vui lòng đăng nhập tài khoản để trả lời bình luận!', 'warning', () => {
+              window.location.href = muopConfig.siteUrl + '/dang-nhap/';
+            });
+          } else {
+            window.location.href = muopConfig.siteUrl + '/dang-nhap/';
+          }
+          return;
+        }
+
+        const commentId = parseInt($btn.data('comment-id'), 10) || 0;
+        const postId = parseInt($btn.data('post-id'), 10) || 0;
+        const targetAuthor = String($btn.data('author') || '');
+        const $commentItem = $btn.closest('.comment-item');
+        const $slot = $commentItem.children('.comment-body').children('.comment-reply-form-slot');
+        if (!$slot.length || !commentId) return;
+
+        // Toggle if already open for this comment
+        if ($slot.children('.comment-reply-form').length) {
+          $slot.empty();
+          return;
+        }
+
+        // Close any other open reply form
+        $('.comment-reply-form-slot').empty();
+
+        const tpl = document.getElementById('muopReplyFormTemplate');
+        if (!tpl) return;
+
+        const fragment = tpl.content ? tpl.content.cloneNode(true) : $(tpl.html());
+        const $formWrap = $(fragment);
+        const $replyForm = $formWrap.is('form') ? $formWrap : $formWrap.find('form');
+        if (postId) {
+          $replyForm.find('input[name="post_id"]').val(postId);
+        }
+        $replyForm.find('input[name="parent_id"]').val(commentId);
+        $replyForm.find('.reply-target-name').text(targetAuthor);
+
+        $slot.append($replyForm);
+        $replyForm.find('textarea[name="comment"]').trigger('focus');
+      });
+
+      // Cancel inline reply
+      $(document).on('click', '.btn-cancel-reply', function(e) {
+        e.preventDefault();
+        $(this).closest('.comment-reply-form').remove();
       });
 
       // Close sticker picker when clicking outside
@@ -2867,77 +3086,16 @@
         }
       });
 
-      // Submit comment
+      // Submit top-level comment
       $('#formPostComment').on('submit', function(e) {
         e.preventDefault();
-        const $form = $(this);
-        const $btn = $form.find('button[type="submit"]');
-        const $textarea = $form.find('textarea[name="comment"]');
+        CommentManager.submitCommentForm($(this), false);
+      });
 
-        if (!muopConfig.isLoggedIn) {
-          window.location.href = muopConfig.siteUrl + '/dang-nhap/';
-          return;
-        }
-
-        const rawContent = $textarea.val().trim();
-        if (!rawContent) {
-          alert('Vui lòng nhập nội dung bình luận hoặc chọn sticker!');
-          return;
-        }
-
-        $btn.prop('disabled', true);
-
-        $.ajax({
-          url: muopConfig.ajaxUrl,
-          type: 'POST',
-          data: $form.serialize() + '&action=muop_post_comment&nonce=' + muopConfig.nonce,
-          success: (res) => {
-            $btn.prop('disabled', false);
-            if (typeof res === 'string') {
-              try { res = JSON.parse(res); } catch (e) {}
-            }
-            if (res && res.success) {
-              const d = res.data || {};
-              const author = d.author || 'Bạn';
-              const commentId = d.comment_id || 0;
-              const html = `
-                <li class="comment-item" id="comment-${commentId}">
-                  <div class="comment-avatar">${author.charAt(0).toUpperCase()}</div>
-                  <div class="comment-body">
-                    <div class="comment-header-row" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-                      <div>
-                        <span class="comment-author-name">${author}</span>
-                        <span class="comment-time">${d.time || 'Vừa xong'}</span>
-                      </div>
-                      ${commentId ? `
-                        <button type="button" class="btn-delete-comment" data-comment-id="${commentId}" title="Xóa bình luận">
-                          <i class="fa-solid fa-trash-can"></i> Xóa
-                        </button>
-                      ` : ''}
-                    </div>
-                    <div class="comment-text">${d.content || ''}</div>
-                  </div>
-                </li>
-              `;
-              const $list = $('.comment-list-ul');
-              $list.find('p, #noCommentsText').remove();
-              $list.prepend(html);
-              $textarea.val('');
-              $form.find('.muop-sticker-picker').slideUp(200);
-              $form.find('.btn-sticker-toggle').removeClass('active');
-              CommentManager.updatePreview($form);
-            } else {
-              alert(getAjaxMsg(res, 'Lỗi gửi bình luận!'));
-            }
-          },
-          error: (xhr) => {
-            $btn.prop('disabled', false);
-            let errorMsg = 'Lỗi kết nối máy chủ!';
-            if (xhr && xhr.responseJSON) errorMsg = getAjaxMsg(xhr.responseJSON, errorMsg);
-            else if (xhr && xhr.responseText) errorMsg = getAjaxMsg(xhr.responseText, errorMsg);
-            alert(errorMsg);
-          }
-        });
+      // Submit inline reply comment
+      $(document).on('submit', '.comment-reply-form', function(e) {
+        e.preventDefault();
+        CommentManager.submitCommentForm($(this), true);
       });
 
       // Delete comment (Admin, Story Author / Translator, or Comment Author)
@@ -2966,11 +3124,16 @@
                 }
                 if (res && res.success) {
                   const $item = $btn.closest('.comment-item');
+                  const isReplyItem = $item.hasClass('comment-reply-item');
+                  const $parentList = $item.parent();
                   $item.fadeOut(250, function() {
-                    const $list = $(this).closest('.comment-list-ul');
                     $(this).remove();
-                    if ($list.length && $list.find('.comment-item').length === 0) {
-                      $list.html('<p style="color: var(--text-muted); font-size: 13px; padding: 10px 0;">Chưa có bình luận nào.</p>');
+                    if (isReplyItem) {
+                      if ($parentList.length && $parentList.children('.comment-item').length === 0) {
+                        $parentList.addClass('is-empty');
+                      }
+                    } else if ($parentList.length && $parentList.children('.comment-item').length === 0) {
+                      $parentList.html('<p class="no-comments-placeholder" style="color: var(--text-muted); font-size: 13px; padding: 10px 0;">Chưa có bình luận nào.</p>');
                     }
                   });
                 } else {
@@ -2995,6 +3158,147 @@
             isDanger: true
           }
         );
+      });
+    },
+
+    escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    },
+
+    buildCommentHtml(d, isReply) {
+      const commentId = parseInt(d.comment_id, 10) || 0;
+      const rootId = parseInt(d.root_id, 10) || commentId;
+      const postId = parseInt(d.post_id, 10) || 0;
+      const author = d.author || 'Bạn';
+      const safeAuthor = this.escapeHtml(author);
+      const initial = this.escapeHtml(d.author_initial || author.charAt(0).toUpperCase());
+      const isTeam = Boolean(d.is_team);
+      const roleBadge = this.escapeHtml(d.role_badge || 'Nhóm dịch');
+      const teamUrl = d.team_url ? this.escapeHtml(d.team_url) : '';
+      const avatarUrl = d.avatar_url ? this.escapeHtml(d.avatar_url) : '';
+      const replyToAuthor = isReply && d.reply_to_author ? this.escapeHtml(d.reply_to_author) : '';
+
+      const itemClasses = [
+        'comment-item',
+        isReply ? 'comment-reply-item' : 'comment-thread-root',
+        isTeam ? 'is-team-comment' : ''
+      ].filter(Boolean).join(' ');
+
+      const avatarHtml = avatarUrl
+        ? `<img src="${avatarUrl}" alt="${safeAuthor}" class="comment-avatar-img" loading="lazy" />`
+        : initial;
+
+      const authorHtml = teamUrl
+        ? `<a href="${teamUrl}" class="comment-author-name is-team-name">${safeAuthor}</a>`
+        : `<span class="comment-author-name">${safeAuthor}</span>`;
+
+      const badgeHtml = isTeam
+        ? `<span class="comment-team-badge"><i class="fa-solid fa-feather-pointed"></i> ${roleBadge}</span>`
+        : '';
+
+      const mentionHtml = replyToAuthor
+        ? `<span class="comment-reply-mention">@${replyToAuthor}</span> `
+        : '';
+
+      const nestedThreadHtml = isReply ? '' : '<ul class="comment-replies-list is-empty"></ul>';
+
+      return `
+        <li class="${itemClasses}" id="comment-${commentId}" data-comment-id="${commentId}" data-root-id="${rootId}">
+          <div class="comment-avatar${isTeam ? ' is-team-avatar' : ''}">${avatarHtml}</div>
+          <div class="comment-body">
+            <div class="comment-header-row">
+              <div class="comment-author-meta">
+                ${authorHtml}
+                ${badgeHtml}
+                <span class="comment-time">${this.escapeHtml(d.time || 'Vừa xong')}</span>
+              </div>
+              <div class="comment-item-actions">
+                ${commentId ? `
+                  <button type="button"
+                          class="btn-reply-comment"
+                          data-comment-id="${commentId}"
+                          data-root-id="${rootId}"
+                          data-post-id="${postId}"
+                          data-author="${safeAuthor}"
+                          title="Trả lời bình luận này">
+                    <i class="fa-solid fa-reply"></i> Trả lời
+                  </button>
+                  <button type="button" class="btn-delete-comment" data-comment-id="${commentId}" title="Xóa bình luận">
+                    <i class="fa-solid fa-trash-can"></i> Xóa
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            <div class="comment-text">${mentionHtml}${d.content || ''}</div>
+            <div class="comment-reply-form-slot"></div>
+            ${nestedThreadHtml}
+          </div>
+        </li>
+      `;
+    },
+
+    submitCommentForm($form, isReply) {
+      const $btn = $form.find('button[type="submit"]');
+      const $textarea = $form.find('textarea[name="comment"]');
+
+      if (!muopConfig.isLoggedIn) {
+        window.location.href = muopConfig.siteUrl + '/dang-nhap/';
+        return;
+      }
+
+      const rawContent = ($textarea.val() || '').trim();
+      if (!rawContent) {
+        alert('Vui lòng nhập nội dung bình luận hoặc chọn sticker!');
+        return;
+      }
+
+      $btn.prop('disabled', true);
+
+      $.ajax({
+        url: muopConfig.ajaxUrl,
+        type: 'POST',
+        data: $form.serialize() + '&action=muop_post_comment&nonce=' + muopConfig.nonce,
+        success: (res) => {
+          $btn.prop('disabled', false);
+          if (typeof res === 'string') {
+            try { res = JSON.parse(res); } catch (e) {}
+          }
+          if (res && res.success) {
+            const d = res.data || {};
+            const html = this.buildCommentHtml(d, isReply);
+
+            if (isReply) {
+              const $root = $form.closest('.comment-thread-root');
+              const $repliesList = $root.children('.comment-body').children('.comment-replies-list');
+              if ($repliesList.length) {
+                $repliesList.removeClass('is-empty').append(html);
+              }
+              $form.remove();
+            } else {
+              const $list = $('.comment-list-ul').first();
+              $list.find('.no-comments-placeholder, p, #noCommentsText').remove();
+              $list.prepend(html);
+              $textarea.val('');
+              $form.find('.muop-sticker-picker').slideUp(200);
+              $form.find('.btn-sticker-toggle').removeClass('active');
+              this.updatePreview($form);
+            }
+          } else {
+            alert(getAjaxMsg(res, 'Lỗi gửi bình luận!'));
+          }
+        },
+        error: (xhr) => {
+          $btn.prop('disabled', false);
+          let errorMsg = 'Lỗi kết nối máy chủ!';
+          if (xhr && xhr.responseJSON) errorMsg = getAjaxMsg(xhr.responseJSON, errorMsg);
+          else if (xhr && xhr.responseText) errorMsg = getAjaxMsg(xhr.responseText, errorMsg);
+          alert(errorMsg);
+        }
       });
     },
 
@@ -6364,15 +6668,24 @@
         $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...');
         $alert.hide();
 
-        const formData = new FormData(this);
+        const $form = $(this);
+        const coverInput = $('#editStoryCoverFile')[0];
+        const coverFile = (coverInput && coverInput.files) ? coverInput.files[0] : null;
 
-        $.ajax({
-          url: muopConfig.ajaxUrl,
-          type: 'POST',
-          data: formData,
-          contentType: false,
-          processData: false,
-          success: (res) => {
+        compressCoverImageIfNeeded(coverFile, function(finalCover) {
+          const formData = new FormData($form[0]);
+          if (finalCover && finalCover !== coverFile) {
+            formData.set('story_cover', finalCover);
+            formData.set('cover_image', finalCover);
+          }
+
+          $.ajax({
+            url: muopConfig.ajaxUrl,
+            type: 'POST',
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: (res) => {
             $btn.prop('disabled', false).html(isDraft ? '<i class="fa-solid fa-file-pen"></i> Lưu Vào Bản Nháp' : '<i class="fa-solid fa-check"></i> Cập Nhật Truyện');
             if (typeof res === 'string') {
               try { res = JSON.parse(res); } catch (e) {}
@@ -6392,6 +6705,7 @@
             if (xhr && xhr.responseJSON) msg = getAjaxMsg(xhr.responseJSON, msg);
             $alert.removeClass('alert-success').addClass('alert-error').text(msg).fadeIn();
           }
+        });
         });
       });
 
@@ -11289,6 +11603,1753 @@
     }
   };
 
+  // 25. WINTER SNOWFALL CANVAS ANIMATION
+  const WinterSnowManager = {
+    init() {
+      if (document.body.classList.contains('page-template-page-quan-ly-admin') || document.querySelector('.admin-db-container')) {
+        return;
+      }
+      const canvas = document.getElementById('muopSnowCanvas');
+      if (!canvas || !canvas.getContext) return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return;
+      }
+
+      const ctx = canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+      let flakes = [];
+      let rafId = null;
+      let windAngle = 0;
+      let lastTs = 0;
+
+      const createFlake = (startRandomY) => {
+        const depth = Math.random();
+        const isCrystal = depth > 0.76;
+        const radius = isCrystal ? (4.8 + Math.random() * 4.5) : (1.8 + depth * 4.0);
+        return {
+          x: Math.random() * width,
+          y: startRandomY ? Math.random() * height : -14 - Math.random() * 45,
+          r: radius,
+          speedY: isCrystal ? (0.9 + Math.random() * 0.95) : (0.65 + depth * 1.55),
+          drift: (Math.random() - 0.5) * 0.48,
+          swayAmp: 0.35 + Math.random() * 1.0,
+          swayFreq: 0.008 + Math.random() * 0.018,
+          phase: Math.random() * Math.PI * 2,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.025,
+          alpha: 0.72 + depth * 0.28,
+          isCrystal
+        };
+      };
+
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const targetCount = width < 640 ? 95 : (width < 1024 ? 155 : 220);
+        if (flakes.length === 0) {
+          for (let i = 0; i < targetCount; i++) {
+            flakes.push(createFlake(true));
+          }
+        } else if (flakes.length < targetCount) {
+          while (flakes.length < targetCount) flakes.push(createFlake(true));
+        } else if (flakes.length > targetCount) {
+          flakes.length = targetCount;
+        }
+      };
+
+      const drawCrystal = (f) => {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.strokeStyle = `rgba(255, 255, 255, ${f.alpha})`;
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(100, 116, 139, 0.42)';
+        ctx.shadowBlur = 4;
+        ctx.shadowOffsetY = 1;
+
+        const arm = f.r;
+        for (let i = 0; i < 6; i++) {
+          ctx.rotate(Math.PI / 3);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -arm);
+          ctx.moveTo(0, -arm * 0.55);
+          ctx.lineTo(-arm * 0.26, -arm * 0.78);
+          ctx.moveTo(0, -arm * 0.55);
+          ctx.lineTo(arm * 0.26, -arm * 0.78);
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      const drawSoftFlake = (f) => {
+        ctx.save();
+        ctx.shadowColor = 'rgba(100, 116, 139, 0.35)';
+        ctx.shadowBlur = 3;
+        ctx.shadowOffsetY = 1;
+        const grad = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r);
+        grad.addColorStop(0, `rgba(255, 255, 255, ${f.alpha})`);
+        grad.addColorStop(0.7, `rgba(255, 255, 255, ${f.alpha * 0.9})`);
+        grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const tick = (now) => {
+        if (document.hidden) {
+          rafId = null;
+          lastTs = 0;
+          return;
+        }
+        const dtScale = lastTs ? Math.min(2.5, Math.max(0.2, (now - lastTs) / 16.6667)) : 1;
+        lastTs = now || performance.now();
+        // Chuẩn hóa FPS (tránh màn hình 90Hz/120Hz rơi nhanh) và làm dịu chậm hơn hẳn trên điện thoại
+        const step = dtScale * (width < 768 ? 0.5 : 1);
+
+        ctx.clearRect(0, 0, width, height);
+        windAngle += 0.004 * step;
+        const globalWind = Math.sin(windAngle) * 0.35;
+
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += f.swayFreq * step;
+          f.y += f.speedY * step;
+          f.x += (f.drift + globalWind + Math.sin(f.phase) * f.swayAmp) * step;
+          f.rot += f.rotSpeed * step;
+
+          if (f.y > height + 16) {
+            flakes[i] = createFlake(false);
+          } else if (f.x > width + 16) {
+            f.x = -12;
+          } else if (f.x < -16) {
+            f.x = width + 12;
+          }
+
+          if (f.isCrystal) {
+            drawCrystal(f);
+          } else {
+            drawSoftFlake(f);
+          }
+        }
+        rafId = window.requestAnimationFrame(tick);
+      };
+
+      resize();
+      window.addEventListener('resize', resize);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && !rafId) {
+          lastTs = 0;
+          rafId = window.requestAnimationFrame(tick);
+        }
+      });
+
+      rafId = window.requestAnimationFrame(tick);
+    }
+  };
+
+  // 26. SITE BACKGROUND MUSIC (LIÊN TỤC KHÔNG DỪNG + CHỈNH ÂM LƯỢNG + ADMIN UPLOAD/DELETE)
+  const SiteBgMusicManager = {
+    STORAGE_KEY: 'muop_bg_music_state',
+    VOLUME_KEY: 'muop_bg_music_volume',
+    LAST_VOL_KEY: 'muop_bg_music_last_volume',
+    USER_DISABLED_KEY: 'muop_bg_music_user_disabled',
+
+    init() {
+      this.initPlayer();
+      this.initAdminPanel();
+    },
+
+    escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    },
+
+    readState() {
+      try {
+        const raw = sessionStorage.getItem(this.STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    },
+
+    saveState(url, currentTime, userPaused, extra = {}) {
+      try {
+        sessionStorage.setItem(this.STORAGE_KEY, JSON.stringify({
+          url: url || '',
+          currentTime: Number(currentTime) || 0,
+          userPaused: Boolean(userPaused),
+          trackId: extra.trackId || '',
+          mode: extra.mode || '',
+          queue: Array.isArray(extra.queue) ? extra.queue : []
+        }));
+      } catch (e) {}
+    },
+
+    readVolume(defaultVol = 60, volVer = 1) {
+      const safeDefault = Math.min(100, Math.max(0, Number.isFinite(Number(defaultVol)) ? parseInt(defaultVol, 10) : 60));
+      const curVer = parseInt(volVer, 10) || 1;
+      try {
+        const prefRaw = localStorage.getItem('muop_bg_music_volume_pref');
+        if (prefRaw) {
+          const pref = JSON.parse(prefRaw);
+          if (pref && Number(pref.ver) === curVer && !Number.isNaN(parseInt(pref.vol, 10))) {
+            return Math.min(100, Math.max(0, parseInt(pref.vol, 10)));
+          }
+        }
+      } catch (e) {}
+      return safeDefault;
+    },
+
+    saveVolume(volPercent, volVer = 1) {
+      const clamped = Math.min(100, Math.max(0, parseInt(volPercent, 10) || 0));
+      const curVer = parseInt(volVer, 10) || 1;
+      try {
+        localStorage.setItem(this.VOLUME_KEY, String(clamped));
+        localStorage.setItem('muop_bg_music_volume_pref', JSON.stringify({ vol: clamped, ver: curVer }));
+        if (clamped > 0) {
+          localStorage.setItem(this.LAST_VOL_KEY, String(clamped));
+        }
+      } catch (e) {}
+      return clamped;
+    },
+
+    readLastNonZeroVolume(fallbackVol = 60) {
+      try {
+        const raw = localStorage.getItem(this.LAST_VOL_KEY);
+        if (raw !== null && raw !== '') {
+          const parsed = parseInt(raw, 10);
+          if (!Number.isNaN(parsed) && parsed > 0) {
+            return Math.min(100, parsed);
+          }
+        }
+      } catch (e) {}
+      return Math.max(10, Math.min(100, parseInt(fallbackVol, 10) || 60));
+    },
+
+    readUserDisabled() {
+      try {
+        return localStorage.getItem(this.USER_DISABLED_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    },
+
+    saveUserDisabled(disabled) {
+      try {
+        if (disabled) {
+          localStorage.setItem(this.USER_DISABLED_KEY, '1');
+        } else {
+          localStorage.removeItem(this.USER_DISABLED_KEY);
+        }
+      } catch (e) {}
+    },
+
+    initPlayer() {
+      const audio = document.getElementById('muopSiteBgMusicAudio');
+      if (!audio) return;
+
+      const widgets = Array.from(document.querySelectorAll('.muop-hm-widget'));
+      const dataEl = document.getElementById('muopBgMusicPlaylistData');
+      let payload = null;
+      if (dataEl) {
+        try { payload = JSON.parse(dataEl.textContent || 'null'); } catch (e) { payload = null; }
+      }
+
+      const fallbackUrl = audio.getAttribute('data-music-url') || audio.currentSrc || audio.src;
+      const tracks = (payload && Array.isArray(payload.tracks) && payload.tracks.length)
+        ? payload.tracks.filter((t) => t && t.url)
+        : (fallbackUrl ? [{ id: 'default', url: fallbackUrl, name: '' }] : []);
+
+      if (!tracks.length) return;
+
+      const playMode = (payload && payload.mode) ? payload.mode : 'sequential_loop';
+      const activeTrackId = (payload && payload.activeTrackId) ? String(payload.activeTrackId) : tracks[0].id;
+      const defaultVolAttr = payload && payload.defaultVolume !== undefined ? payload.defaultVolume : audio.getAttribute('data-default-volume');
+      const volVerAttr = payload && payload.volumeVer !== undefined ? payload.volumeVer : audio.getAttribute('data-volume-ver');
+      const defaultVol = defaultVolAttr !== null && defaultVolAttr !== '' ? parseInt(defaultVolAttr, 10) : 60;
+      let activeVolVer = parseInt(volVerAttr, 10) || 1;
+
+      const buildShuffledQueue = (excludeId = '') => {
+        const ids = tracks.map((t) => t.id);
+        for (let i = ids.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = ids[i];
+          ids[i] = ids[j];
+          ids[j] = tmp;
+        }
+        if (excludeId && ids.length > 1 && ids[0] === excludeId) {
+          const swapIdx = 1 + Math.floor(Math.random() * (ids.length - 1));
+          const tmp = ids[0];
+          ids[0] = ids[swapIdx];
+          ids[swapIdx] = tmp;
+        }
+        return ids;
+      };
+
+      const state = this.readState();
+      let shuffleQueue = (state && Array.isArray(state.queue))
+        ? state.queue.filter((id) => tracks.some((t) => t.id === id))
+        : [];
+
+      const pickInitialTrackIndex = () => {
+        if (playMode === 'single_loop') {
+          const idx = tracks.findIndex((t) => t.id === activeTrackId);
+          return idx >= 0 ? idx : 0;
+        }
+        if (playMode === 'shuffle_single_loop') {
+          if (state && state.mode === 'shuffle_single_loop' && state.trackId) {
+            const idx = tracks.findIndex((t) => t.id === state.trackId);
+            if (idx >= 0) return idx;
+          }
+          return Math.floor(Math.random() * tracks.length);
+        }
+        if (playMode === 'shuffle_continuous_loop') {
+          if (state && state.mode === 'shuffle_continuous_loop' && state.trackId) {
+            const idx = tracks.findIndex((t) => t.id === state.trackId);
+            if (idx >= 0) return idx;
+          }
+          if (!shuffleQueue.length) {
+            shuffleQueue = buildShuffledQueue('');
+          }
+          const nextId = shuffleQueue.shift();
+          const idx = tracks.findIndex((t) => t.id === nextId);
+          return idx >= 0 ? idx : Math.floor(Math.random() * tracks.length);
+        }
+        // sequential_loop
+        if (state && state.mode === 'sequential_loop' && state.trackId) {
+          const idx = tracks.findIndex((t) => t.id === state.trackId);
+          if (idx >= 0) return idx;
+        }
+        return 0;
+      };
+
+      let currentIndex = pickInitialTrackIndex();
+      let currentTrack = tracks[currentIndex] || tracks[0];
+      let musicUrl = currentTrack.url;
+      if (audio.getAttribute('src') !== musicUrl) {
+        audio.src = musicUrl;
+      }
+
+      const isSingleLoopMode = (playMode === 'single_loop' || playMode === 'shuffle_single_loop' || tracks.length <= 1);
+      audio.loop = isSingleLoopMode;
+
+      let updateUI = null;
+      let currentVol = this.readVolume(defaultVol, activeVolVer);
+      const applyVolume = (volPercent, persist = true) => {
+        currentVol = Math.min(100, Math.max(0, parseInt(volPercent, 10) || 0));
+        audio.volume = currentVol / 100;
+        audio.muted = (currentVol === 0);
+
+        const iconCls = 'fa-solid ' + (
+          currentVol === 0 ? 'fa-volume-xmark' : (currentVol <= 50 ? 'fa-volume-low' : 'fa-volume-high')
+        );
+
+        widgets.forEach((w) => {
+          w.querySelectorAll('.muop-hm-vol-slider').forEach((sl) => {
+            sl.value = String(currentVol);
+            sl.style.setProperty('--vol-pct', currentVol + '%');
+          });
+          w.querySelectorAll('.muop-hm-vol-pct, .muop-hm-popover-pct').forEach((el) => {
+            el.textContent = currentVol + '%';
+          });
+          w.querySelectorAll('.muop-hm-mute-btn i').forEach((ic) => {
+            ic.className = iconCls;
+          });
+        });
+
+        if (persist) {
+          this.saveVolume(currentVol, activeVolVer);
+        }
+        if (typeof updateUI === 'function') {
+          updateUI();
+        }
+      };
+
+      this._applyLiveVolume = (volPercent, newVolVer) => {
+        if (newVolVer) {
+          activeVolVer = parseInt(newVolVer, 10) || activeVolVer;
+          audio.setAttribute('data-volume-ver', String(activeVolVer));
+        }
+        audio.setAttribute('data-default-volume', String(volPercent));
+        applyVolume(volPercent, Boolean(newVolVer));
+      };
+
+      applyVolume(currentVol, false);
+
+      let userDisabled = this.readUserDisabled() || Boolean(state && state.url === musicUrl && state.userPaused);
+      let awaitingGesture = false;
+      let lastSaveTs = 0;
+
+      const persistPlayback = () => {
+        this.saveState(musicUrl, audio.currentTime, userDisabled, {
+          trackId: currentTrack.id,
+          mode: playMode,
+          queue: shuffleQueue
+        });
+      };
+
+      updateUI = () => {
+        const isPlaying = !audio.paused && !audio.ended && !userDisabled && !audio.muted && currentVol > 0;
+        widgets.forEach((w) => {
+          w.classList.toggle('is-playing', isPlaying);
+          w.classList.toggle('is-paused', !isPlaying && !awaitingGesture);
+          w.classList.toggle('is-disabled', Boolean(userDisabled));
+          w.classList.toggle('is-waiting', !isPlaying && awaitingGesture && !userDisabled);
+
+          const popBtn = w.querySelector('.muop-hm-popover-btn');
+          if (popBtn) {
+            popBtn.title = userDisabled
+              ? 'Nhạc nền đang tắt trên máy bạn — Nhấn để mở điều khiển & bật lại'
+              : (awaitingGesture ? 'Nhấn để bật nhạc & chỉnh âm lượng' : 'Nhạc nền đang phát — Nhấn để chỉnh âm lượng hoặc tắt');
+          }
+          const powerText = w.querySelector('.muop-hm-power-btn span');
+          if (powerText) {
+            powerText.textContent = userDisabled ? 'Bật' : 'Tắt';
+          }
+        });
+      };
+
+      const restoreTime = () => {
+        if (state && state.mode === playMode && state.url === musicUrl && typeof state.currentTime === 'number' && state.currentTime > 0) {
+          try {
+            if (!audio.duration || state.currentTime < audio.duration - 0.5) {
+              audio.currentTime = state.currentTime;
+            }
+          } catch (e) {}
+        }
+      };
+
+      if (audio.readyState >= 1) {
+        restoreTime();
+      } else {
+        audio.addEventListener('loadedmetadata', restoreTime, { once: true });
+      }
+
+      const detachGestureListeners = () => {
+        document.removeEventListener('pointerdown', onFirstGesture, true);
+        document.removeEventListener('touchstart', onFirstGesture, true);
+        document.removeEventListener('keydown', onFirstGesture, true);
+        document.removeEventListener('click', onFirstGesture, true);
+      };
+
+      const attemptPlay = () => {
+        if (userDisabled) {
+          awaitingGesture = false;
+          updateUI();
+          return;
+        }
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(() => {
+            awaitingGesture = false;
+            detachGestureListeners();
+            updateUI();
+          }).catch(() => {
+            awaitingGesture = true;
+            updateUI();
+            document.addEventListener('pointerdown', onFirstGesture, true);
+            document.addEventListener('touchstart', onFirstGesture, true);
+            document.addEventListener('keydown', onFirstGesture, true);
+            document.addEventListener('click', onFirstGesture, true);
+          });
+        } else {
+          updateUI();
+        }
+      };
+
+      const onFirstGesture = (e) => {
+        if (widgets.some((w) => w.contains(e.target))) return;
+        detachGestureListeners();
+        if (!userDisabled && audio.paused) {
+          attemptPlay();
+        }
+      };
+
+      const advanceNextTrack = () => {
+        if (tracks.length <= 1 || isSingleLoopMode) {
+          audio.currentTime = 0;
+          persistPlayback();
+          attemptPlay();
+          return;
+        }
+        if (playMode === 'shuffle_continuous_loop') {
+          if (!shuffleQueue.length) {
+            shuffleQueue = buildShuffledQueue(currentTrack.id);
+          }
+          const nextId = shuffleQueue.shift();
+          const idx = tracks.findIndex((t) => t.id === nextId);
+          currentIndex = idx >= 0 ? idx : ((currentIndex + 1) % tracks.length);
+        } else {
+          // sequential_loop: hết bài cuối quay lại bài đầu
+          currentIndex = (currentIndex + 1) % tracks.length;
+        }
+        currentTrack = tracks[currentIndex] || tracks[0];
+        musicUrl = currentTrack.url;
+        audio.src = musicUrl;
+        audio.currentTime = 0;
+        persistPlayback();
+        attemptPlay();
+      };
+
+      const togglePlayDisabled = () => {
+        if (userDisabled || audio.paused || audio.ended) {
+          userDisabled = false;
+          awaitingGesture = false;
+          this.saveUserDisabled(false);
+          attemptPlay();
+        } else {
+          userDisabled = true;
+          awaitingGesture = false;
+          this.saveUserDisabled(true);
+          audio.pause();
+          updateUI();
+        }
+        persistPlayback();
+      };
+
+      const closeAllPopovers = () => {
+        widgets.forEach((w) => {
+          w.classList.remove('is-popover-open');
+          const pBtn = w.querySelector('.muop-hm-popover-btn');
+          const pop = w.querySelector('.muop-hm-popover');
+          if (pBtn) pBtn.setAttribute('aria-expanded', 'false');
+          if (pop) pop.setAttribute('aria-hidden', 'true');
+        });
+      };
+
+      widgets.forEach((w) => {
+        const toggleBtn = w.querySelector('.muop-hm-toggle-btn');
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            togglePlayDisabled();
+          });
+        }
+
+        const powerBtn = w.querySelector('.muop-hm-power-btn');
+        if (powerBtn) {
+          powerBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            togglePlayDisabled();
+          });
+        }
+
+        w.querySelectorAll('.muop-hm-vol-slider').forEach((sl) => {
+          ['pointerdown', 'click', 'touchstart'].forEach((evtName) => {
+            sl.addEventListener(evtName, (e) => e.stopPropagation());
+          });
+          sl.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10) || 0;
+            applyVolume(val, true);
+            if (val > 0 && audio.paused && !userDisabled) {
+              attemptPlay();
+            }
+          });
+        });
+
+        w.querySelectorAll('.muop-hm-mute-btn').forEach((mb) => {
+          mb.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (currentVol > 0) {
+              applyVolume(0, true);
+            } else {
+              const restored = this.readLastNonZeroVolume(defaultVol || 60);
+              applyVolume(restored, true);
+              if (audio.paused && !userDisabled) {
+                attemptPlay();
+              }
+            }
+          });
+        });
+
+        const popBtn = w.querySelector('.muop-hm-popover-btn');
+        if (popBtn) {
+          popBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!userDisabled && audio.paused) {
+              attemptPlay();
+            }
+            const willOpen = !w.classList.contains('is-popover-open');
+            closeAllPopovers();
+            if (willOpen) {
+              w.classList.add('is-popover-open');
+              popBtn.setAttribute('aria-expanded', 'true');
+              const pop = w.querySelector('.muop-hm-popover');
+              if (pop) pop.setAttribute('aria-hidden', 'false');
+            }
+          });
+        }
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!widgets.some((w) => w.contains(e.target))) {
+          closeAllPopovers();
+        }
+      });
+
+      audio.addEventListener('play', () => {
+        awaitingGesture = false;
+        updateUI();
+      });
+
+      audio.addEventListener('pause', () => {
+        updateUI();
+      });
+
+      audio.addEventListener('ended', () => {
+        if (!userDisabled) {
+          advanceNextTrack();
+        }
+      });
+
+      audio.addEventListener('timeupdate', () => {
+        const now = Date.now();
+        if (now - lastSaveTs >= 400) {
+          lastSaveTs = now;
+          persistPlayback();
+        }
+      });
+
+      window.addEventListener('pagehide', persistPlayback);
+      window.addEventListener('beforeunload', persistPlayback);
+
+      updateUI();
+      attemptPlay();
+    },
+
+    initAdminPanel() {
+      const formatBytes = (bytes) => {
+        const b = Number(bytes) || 0;
+        if (b < 1024) return b + ' B';
+        if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+        return (b / (1024 * 1024)).toFixed(2) + ' MB';
+      };
+
+      const setProgress = ($panel, pct, text, show = true) => {
+        const $prog = $panel.find('.muop-bg-music-progress');
+        if (!show) {
+          $prog.slideUp(150);
+          return;
+        }
+        const p = Math.min(100, Math.max(0, Math.round(pct || 0)));
+        $prog.find('.muop-bg-music-progress-text').text(text || 'Đang xử lý...');
+        $prog.find('.muop-bg-music-progress-pct').text(p + '%');
+        $prog.find('.muop-bg-music-progress-fill').css('width', p + '%');
+        if (!$prog.is(':visible')) {
+          $prog.slideDown(150);
+        }
+      };
+
+      const renderPlaylistState = ($panel, bgMusic) => {
+        const tracks = (bgMusic && Array.isArray(bgMusic.tracks)) ? bgMusic.tracks : [];
+        const trashItems = (bgMusic && Array.isArray(bgMusic.trash_items)) ? bgMusic.trash_items : [];
+        const playMode = (bgMusic && bgMusic.play_mode) ? bgMusic.play_mode : 'sequential_loop';
+        const activeId = (bgMusic && bgMusic.active_track_id) ? String(bgMusic.active_track_id) : (tracks[0] ? tracks[0].id : '');
+        const hasTracks = tracks.length > 0;
+
+        $panel.find('.js-bgm-total-count').text(String(tracks.length));
+        $panel.find('.js-bgm-trash-count').text(String(trashItems.length));
+
+        const $pill = $panel.find('.muop-bg-music-admin-pill');
+        const $playBtn = $panel.find('.muop-bg-music-admin-play-btn');
+        const previewAudio = $panel.find('.muop-bg-music-preview-audio')[0];
+
+        if (previewAudio) {
+          previewAudio.pause();
+          previewAudio.src = hasTracks ? (bgMusic.url || tracks[0].url) : '';
+        }
+        $pill.removeClass('is-playing').toggleClass('is-idle', !hasTracks);
+        $playBtn.prop('disabled', !hasTracks);
+        $playBtn.find('.muop-bg-music-label').text(hasTracks ? (bgMusic.name || tracks[0].name) : 'Âm lượng phát trên web');
+        if (hasTracks) {
+          if (!$playBtn.find('.muop-bg-music-state-icon').length) {
+            $playBtn.append('<span class="muop-bg-music-state-icon"><i class="fa-solid fa-play"></i></span>');
+          } else {
+            $playBtn.find('.muop-bg-music-state-icon i').attr('class', 'fa-solid fa-play');
+          }
+        } else {
+          $playBtn.find('.muop-bg-music-state-icon').remove();
+        }
+
+        $panel.find('.muop-bgm-mode-card').each((_, btn) => {
+          const $b = $(btn);
+          $b.toggleClass('is-active', $b.attr('data-mode') === playMode);
+        });
+
+        const $list = $panel.find('.js-bgm-track-list');
+        if (!tracks.length) {
+          $list.html(`
+            <div class="muop-bg-music-empty">
+              <i class="fa-solid fa-volume-xmark"></i>
+              <span>Chưa có bài nhạc nào trong danh sách. Hãy chọn file nhạc phía trên để tải lên!</span>
+            </div>
+          `);
+        } else {
+          const html = tracks.map((t, idx) => {
+            const safeId = this.escapeHtml(t.id);
+            const safeUrl = this.escapeHtml(t.url);
+            const safeName = this.escapeHtml(t.name || 'Nhạc nền');
+            const safeSize = this.escapeHtml(t.size_formatted || '---');
+            const safeDate = this.escapeHtml(t.uploaded_at || '---');
+            const rawSize = parseInt(t.size, 10) || 0;
+            const isSel = (t.id === activeId);
+            return `
+              <div class="muop-bgm-track-item ${isSel ? 'is-selected-single' : ''}" data-track-id="${safeId}" data-track-url="${safeUrl}" data-track-name="${safeName}" data-track-size="${rawSize}">
+                <div class="muop-bgm-track-main">
+                  <span class="muop-bgm-track-num">#${idx + 1}</span>
+                  <div class="muop-bgm-track-meta">
+                    <div class="muop-bgm-track-title-row">
+                      <strong>${safeName}</strong>
+                      ${isSel ? '<span class="muop-bgm-track-badge"><i class="fa-solid fa-check"></i> Bài đang chọn</span>' : ''}
+                    </div>
+                    <div class="muop-bgm-track-sub">
+                      <span><i class="fa-solid fa-hard-drive"></i> ${safeSize}</span>
+                      <span><i class="fa-regular fa-clock"></i> Tải lên: ${safeDate}</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="muop-bgm-track-actions">
+                  <button type="button" class="btn btn-outline btn-xs js-bgm-preview-track" title="Nghe thử bài này">
+                    <i class="fa-solid fa-play"></i> <span>Nghe</span>
+                  </button>
+                  <button type="button" class="btn btn-outline btn-xs js-bgm-select-single" title="Chọn bài này làm bài phát duy nhất">
+                    <i class="fa-solid fa-circle-dot"></i> ${isSel ? 'Đang chọn' : 'Chọn phát'}
+                  </button>
+                  <button type="button" class="btn btn-secondary btn-xs js-bgm-compress-track" title="Nén gọn dung lượng bài này">
+                    <i class="fa-solid fa-file-zipper"></i> Nén
+                  </button>
+                  <button type="button" class="btn btn-danger btn-xs js-bgm-delete-track" title="Chuyển vào Thùng rác">
+                    <i class="fa-solid fa-trash-can"></i> Xóa
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          $list.html(html);
+        }
+
+        const $trashWrap = $panel.find('.muop-bgm-trash-wrap');
+        const $trashList = $panel.find('.js-bgm-trash-list');
+        const $purgeAllBtn = $trashWrap.find('.js-bgm-purge-all-trash');
+        if (trashItems.length && !$purgeAllBtn.length) {
+          $trashWrap.find('.muop-bgm-list-head > div').append('<button type="button" class="btn btn-danger btn-xs js-bgm-purge-all-trash"><i class="fa-solid fa-broom"></i> Dọn sạch</button>');
+        } else if (!trashItems.length && $purgeAllBtn.length) {
+          $purgeAllBtn.remove();
+        }
+
+        if (!trashItems.length) {
+          $trashList.html('<div class="muop-bgm-trash-empty">Thùng rác nhạc nền đang trống.</div>');
+        } else {
+          const tHtml = trashItems.map((tr) => {
+            const safeName = this.escapeHtml(tr.name || 'Nhạc nền');
+            const safeSize = this.escapeHtml(tr.size_formatted || '---');
+            const safeUploaded = tr.uploaded_at ? `<span><i class="fa-regular fa-calendar"></i> Tải lên: ${this.escapeHtml(tr.uploaded_at)}</span>` : '';
+            const daysLeft = parseInt(tr.days_left, 10) || 0;
+            return `
+              <div class="muop-bgm-track-item is-trashed" data-trash-id="${parseInt(tr.id, 10)}">
+                <div class="muop-bgm-track-main">
+                  <span class="muop-bgm-track-num is-trash"><i class="fa-solid fa-trash-can"></i></span>
+                  <div class="muop-bgm-track-meta">
+                    <div class="muop-bgm-track-title-row">
+                      <strong>${safeName}</strong>
+                    </div>
+                    <div class="muop-bgm-track-sub">
+                      <span><i class="fa-solid fa-hard-drive"></i> ${safeSize}</span>
+                      ${safeUploaded}
+                      <span><i class="fa-regular fa-hourglass-half"></i> Còn ${daysLeft} ngày</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="muop-bgm-track-actions">
+                  <button type="button" class="btn btn-primary btn-xs js-bgm-restore-trash">
+                    <i class="fa-solid fa-rotate-left"></i> Khôi phục
+                  </button>
+                  <button type="button" class="btn btn-danger btn-xs js-bgm-purge-trash">
+                    <i class="fa-solid fa-xmark"></i> Xóa hẳn
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+          $trashList.html(tHtml);
+        }
+      };
+
+      const syncAdminVolumeUI = ($panel, volPercent, persistVer) => {
+        const v = Math.min(100, Math.max(0, parseInt(volPercent, 10) || 0));
+        const $slider = $panel.find('.muop-bg-music-admin-vol-slider');
+        const $pct = $panel.find('.muop-bg-music-admin-vol-pct');
+        const $muteIcon = $panel.find('.muop-bg-music-admin-vol-mute i');
+        if ($slider.length) {
+          $slider.val(String(v));
+          $slider[0].style.setProperty('--vol-pct', v + '%');
+        }
+        if ($pct.length) $pct.text(v + '%');
+        if ($muteIcon.length) {
+          $muteIcon.attr('class', 'fa-solid ' + (v === 0 ? 'fa-volume-xmark' : (v <= 50 ? 'fa-volume-low' : 'fa-volume-high')));
+        }
+        const previewAudio = $panel.find('.muop-bg-music-preview-audio')[0];
+        if (previewAudio) {
+          previewAudio.volume = v / 100;
+          previewAudio.muted = (v === 0);
+        }
+        if (typeof this._applyLiveVolume === 'function') {
+          this._applyLiveVolume(v, persistVer || null);
+        }
+      };
+
+      $(document).on('click', '.muop-bg-music-admin-play-btn', (e) => {
+        e.preventDefault();
+        const $btn = $(e.currentTarget);
+        const $pill = $btn.closest('.muop-bg-music-admin-pill');
+        const $panel = $btn.closest('.muop-bg-music-panel');
+        const previewAudio = $panel.find('.muop-bg-music-preview-audio')[0];
+        const $icon = $btn.find('.muop-bg-music-state-icon i');
+        if (!previewAudio) return;
+
+        if (previewAudio.paused || previewAudio.ended) {
+          const liveAudio = document.getElementById('muopSiteBgMusicAudio');
+          if (liveAudio && !liveAudio.paused) {
+            liveAudio.pause();
+          }
+          const $sl = $panel.find('.muop-bg-music-admin-vol-slider');
+          if ($sl.length) {
+            const iv = Math.min(100, Math.max(0, parseInt($sl.val(), 10) || 60));
+            previewAudio.volume = iv / 100;
+            previewAudio.muted = (iv === 0);
+          }
+          previewAudio.play().then(() => {
+            $pill.addClass('is-playing');
+            $icon.attr('class', 'fa-solid fa-pause');
+          }).catch(() => {});
+        } else {
+          previewAudio.pause();
+          $pill.removeClass('is-playing');
+          $icon.attr('class', 'fa-solid fa-play');
+        }
+      });
+
+      // Đồng bộ âm lượng ban đầu cho thẻ audio xem trước trong Admin
+      $('.muop-bg-music-panel').each((_, el) => {
+        const $p = $(el);
+        const $sl = $p.find('.muop-bg-music-admin-vol-slider');
+        const pa = $p.find('.muop-bg-music-preview-audio')[0];
+        if ($sl.length && pa) {
+          const iv = Math.min(100, Math.max(0, parseInt($sl.val(), 10) || 60));
+          pa.volume = iv / 100;
+          pa.muted = (iv === 0);
+        }
+      });
+
+      const persistAdminVolume = ($panel, volVal, $btn) => {
+        const $alert = $panel.find('.muop-bg-music-alert');
+        const origHtml = $btn && $btn.length ? $btn.html() : '';
+        if ($btn && $btn.length) {
+          $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...');
+        }
+        $.ajax({
+          url: muopConfig.ajaxUrl,
+          type: 'POST',
+          data: {
+            action: 'muop_admin_save_bg_music_volume',
+            nonce: muopConfig.nonce,
+            volume: volVal
+          },
+          success: (res) => {
+            if ($btn && $btn.length) $btn.prop('disabled', false).html(origHtml);
+            if (typeof res === 'string') {
+              try { res = JSON.parse(res); } catch (err) {}
+            }
+            if (res && res.success) {
+              const d = res.data || {};
+              const bm = d.bgMusic || null;
+              const newVer = bm && bm.volume_ver ? bm.volume_ver : Date.now();
+              $('.muop-bg-music-panel').each((_, el) => {
+                syncAdminVolumeUI($(el), volVal, newVer);
+              });
+              $alert.removeClass('alert-error').addClass('alert-success').text(getAjaxMsg(res, 'Đã lưu âm lượng phát trên web!')).fadeIn();
+            } else {
+              $alert.removeClass('alert-success').addClass('alert-error').text(getAjaxMsg(res, 'Không thể lưu âm lượng!')).fadeIn();
+            }
+          },
+          error: (xhr) => {
+            if ($btn && $btn.length) $btn.prop('disabled', false).html(origHtml);
+            let errorMsg = 'Lỗi kết nối máy chủ!';
+            if (xhr && xhr.responseJSON) errorMsg = getAjaxMsg(xhr.responseJSON, errorMsg);
+            $alert.removeClass('alert-success').addClass('alert-error').text(errorMsg).fadeIn();
+          }
+        });
+      };
+
+      let lastAdminNonZeroVol = 60;
+      $(document).on('input', '.muop-bg-music-admin-vol-slider', (e) => {
+        const $panel = $(e.currentTarget).closest('.muop-bg-music-panel');
+        const val = parseInt(e.currentTarget.value, 10) || 0;
+        if (val > 0) lastAdminNonZeroVol = val;
+        syncAdminVolumeUI($panel, val, null);
+      });
+
+      $(document).on('change', '.muop-bg-music-admin-vol-slider', (e) => {
+        const $panel = $(e.currentTarget).closest('.muop-bg-music-panel');
+        const val = Math.min(100, Math.max(0, parseInt(e.currentTarget.value, 10) || 0));
+        persistAdminVolume($panel, val, $panel.find('.btn-save-bg-music-volume'));
+      });
+
+      $(document).on('click', '.muop-bg-music-admin-vol-mute', (e) => {
+        e.preventDefault();
+        const $panel = $(e.currentTarget).closest('.muop-bg-music-panel');
+        const $slider = $panel.find('.muop-bg-music-admin-vol-slider');
+        const cur = parseInt($slider.val(), 10) || 0;
+        const nextVol = cur > 0 ? 0 : (lastAdminNonZeroVol || 60);
+        if (cur > 0) lastAdminNonZeroVol = cur;
+        syncAdminVolumeUI($panel, nextVol, null);
+        persistAdminVolume($panel, nextVol, $panel.find('.btn-save-bg-music-volume'));
+      });
+
+      $(document).on('click', '.btn-save-bg-music-volume', (e) => {
+        e.preventDefault();
+        const $btn = $(e.currentTarget);
+        const $panel = $btn.closest('.muop-bg-music-panel');
+        $panel.find('.muop-bg-music-alert').hide();
+        const volVal = Math.min(100, Math.max(0, parseInt($panel.find('.muop-bg-music-admin-vol-slider').val(), 10) || 0));
+        persistAdminVolume($panel, volVal, $btn);
+      });
+
+      const uploadChunkedBlob = async ({ blob, uploadFileName, customTitle, preserveName, targetTrackId = '', clientCompressed, origSizeBytes, $panel, $btn, progressStart = 5, progressEnd = 82 }) => {
+        const maxServerBytes = Number(muopConfig.maxUploadBytes) || (8 * 1024 * 1024);
+        const chunkSize = Math.min(3 * 1024 * 1024, Math.max(512 * 1024, Math.floor(maxServerBytes * 0.6)));
+        const totalSize = blob.size;
+        const totalChunks = Math.max(1, Math.ceil(totalSize / chunkSize));
+        const uploadId = 'bgm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+
+        $btn.html('<i class="fa-solid fa-cloud-arrow-up fa-fade"></i> Đang tải lên...');
+
+        for (let idx = 0; idx < totalChunks; idx++) {
+          const start = idx * chunkSize;
+          const end = Math.min(totalSize, start + chunkSize);
+          const chunkBlob = blob.slice(start, end);
+
+          let chunkSent = false;
+          let lastChunkErr = null;
+          for (let attempt = 0; attempt < 3 && !chunkSent; attempt++) {
+            try {
+              const fd = new FormData();
+              fd.append('action', 'muop_admin_upload_bg_music_chunk');
+              fd.append('nonce', muopConfig.nonce);
+              fd.append('upload_id', uploadId);
+              fd.append('chunk_index', String(idx));
+              fd.append('total_chunks', String(totalChunks));
+              fd.append('chunk_file', chunkBlob, uploadFileName + '.part' + idx);
+
+              const res = await new Promise((resolve, reject) => {
+                $.ajax({
+                  url: muopConfig.ajaxUrl,
+                  type: 'POST',
+                  data: fd,
+                  processData: false,
+                  contentType: false,
+                  timeout: 120000,
+                  xhr: () => {
+                    const xhr = new window.XMLHttpRequest();
+                    if (xhr.upload) {
+                      xhr.upload.addEventListener('progress', (evt) => {
+                        if (evt.lengthComputable && evt.total > 0) {
+                          const sentTotal = start + (chunkBlob.size * (evt.loaded / evt.total));
+                          const ratio = Math.min(1, sentTotal / totalSize);
+                          const pct = progressStart + Math.round(ratio * (progressEnd - progressStart));
+                          setProgress(
+                            $panel,
+                            pct,
+                            `Đang tải lên phần ${idx + 1}/${totalChunks} (${formatBytes(sentTotal)} / ${formatBytes(totalSize)})...`,
+                            true
+                          );
+                        }
+                      });
+                    }
+                    return xhr;
+                  },
+                  success: (r) => resolve(r),
+                  error: (xhr) => {
+                    let msg = 'Lỗi kết nối khi tải phần ' + (idx + 1) + '/' + totalChunks;
+                    if (xhr && xhr.responseJSON) msg = getAjaxMsg(xhr.responseJSON, msg);
+                    else if (xhr && xhr.responseText) msg = getAjaxMsg(xhr.responseText, msg);
+                    reject(new Error(msg));
+                  }
+                });
+              });
+
+              const parsed = typeof res === 'string' ? (() => { try { return JSON.parse(res); } catch (e) { return null; } })() : res;
+              if (!parsed || !parsed.success) {
+                throw new Error(getAjaxMsg(parsed, 'Máy chủ từ chối phần tải lên ' + (idx + 1)));
+              }
+              chunkSent = true;
+            } catch (err) {
+              lastChunkErr = err;
+              if (attempt < 2) {
+                await new Promise((r) => setTimeout(r, 500 * (attempt + 1)));
+              }
+            }
+          }
+
+          if (!chunkSent) {
+            throw lastChunkErr || new Error('Tải lên phân mảnh thất bại!');
+          }
+        }
+
+        $btn.html('<i class="fa-solid fa-wand-magic-sparkles fa-spin"></i> Đang tối ưu trên máy chủ...');
+        setProgress(
+          $panel,
+          88,
+          muopConfig.hasFfmpeg
+            ? `Đang ghép file & nén gọn nhẹ trên máy chủ (${formatBytes(totalSize)})...`
+            : `Đang ghép & lưu file nhạc trên máy chủ (${formatBytes(totalSize)})...`,
+          true
+        );
+
+        const $volInput = $panel.find('.muop-bg-music-admin-vol-slider');
+        const adminVolStr = $volInput.length ? String(parseInt($volInput.val(), 10) || 0) : '';
+        const finFd = new FormData();
+        finFd.append('action', 'muop_admin_finalize_bg_music_chunk');
+        finFd.append('nonce', muopConfig.nonce);
+        finFd.append('upload_id', uploadId);
+        finFd.append('orig_name', uploadFileName);
+        finFd.append('orig_size', String(origSizeBytes || totalSize));
+        if (adminVolStr !== '') finFd.append('default_volume', adminVolStr);
+        if (customTitle) finFd.append('bg_music_title', customTitle);
+        if (preserveName) finFd.append('preserve_name', '1');
+        if (targetTrackId) finFd.append('target_track_id', targetTrackId);
+        if (clientCompressed) finFd.append('client_compressed', '1');
+
+        const finRes = await new Promise((resolve, reject) => {
+          $.ajax({
+            url: muopConfig.ajaxUrl,
+            type: 'POST',
+            data: finFd,
+            processData: false,
+            contentType: false,
+            timeout: 0,
+            success: (r) => resolve(r),
+            error: (xhr) => {
+              let msg = 'Lỗi khi hoàn tất & nén nhạc trên máy chủ!';
+              if (xhr && xhr.responseJSON) msg = getAjaxMsg(xhr.responseJSON, msg);
+              else if (xhr && xhr.responseText) msg = getAjaxMsg(xhr.responseText, msg);
+              reject(new Error(msg));
+            }
+          });
+        });
+
+        const parsedFin = typeof finRes === 'string' ? (() => { try { return JSON.parse(finRes); } catch (e) { return null; } })() : finRes;
+        if (!parsedFin || !parsedFin.success) {
+          throw new Error(getAjaxMsg(parsedFin, 'Không thể lưu file nhạc trên máy chủ!'));
+        }
+        return parsedFin;
+      };
+
+      const compressAndUploadBgMusic = async ({ source, origName, customTitle, preserveName, targetTrackId = '', $panel, $btn, origBtnHtml, formToReset, keepLocked = false }) => {
+        const $alert = $panel.find('.muop-bg-music-alert');
+        $alert.hide();
+        $btn.prop('disabled', true);
+
+        let uploadBlob = source instanceof Blob ? source : null;
+        let uploadFileName = origName || 'bg_music.mp3';
+        let clientCompressed = false;
+        let origSizeBytes = source instanceof Blob ? source.size : 0;
+        let finalSizeBytes = origSizeBytes;
+
+        try {
+          // Với file lớn (>6MB khi server có FFmpeg, hoặc >18MB nói chung như file >30 phút / >100MB),
+          // bỏ qua decodeAudioData trên trình duyệt để không bị kẹt ở 19% hoặc tràn RAM,
+          // chuyển thẳng sang tải lên phân mảnh tốc độ cao + nén FFmpeg đa luồng trên server.
+          const hasServerFfmpeg = Boolean(muopConfig.hasFfmpeg);
+          const browserCompressLimit = hasServerFfmpeg ? (6 * 1024 * 1024) : (18 * 1024 * 1024);
+          const shouldTryBrowserCompress = (
+            typeof window.muopCompressAudioInBrowser === 'function' &&
+            (!uploadBlob || uploadBlob.size <= browserCompressLimit)
+          );
+
+          if (shouldTryBrowserCompress) {
+            $btn.html('<i class="fa-solid fa-bolt fa-spin"></i> Đang nén nhanh...');
+            setProgress($panel, 8, 'Đang đọc và nén âm thanh tối ưu...', true);
+
+            try {
+              const compRes = await window.muopCompressAudioInBrowser(
+                source,
+                (p) => {
+                  if (p) {
+                    const mapped = Math.round((p.percent || 0) * 0.55);
+                    setProgress($panel, mapped, p.text || 'Đang nén nhanh...', true);
+                  }
+                },
+                { sampleRate: 24000, kbps: 48, channels: 1, decodeTimeoutMs: 20000 }
+              );
+
+              origSizeBytes = compRes.origSizeBytes || origSizeBytes;
+
+              if (preserveName && compRes.newSizeBytes >= origSizeBytes * 0.96) {
+                setProgress($panel, 100, '', false);
+                $btn.prop('disabled', false).html(origBtnHtml);
+                $alert
+                  .removeClass('alert-error')
+                  .addClass('alert-success')
+                  .text(`File nhạc hiện tại đã gọn nhẹ tối ưu sẵn rồi (${formatBytes(origSizeBytes)})!`)
+                  .fadeIn();
+                return;
+              }
+
+              if (!uploadBlob || compRes.newSizeBytes < origSizeBytes) {
+                uploadBlob = compRes.blob;
+                const base = uploadFileName.replace(/\.[^.]+$/, '') || 'bg_music';
+                uploadFileName = base + '.mp3';
+                finalSizeBytes = compRes.newSizeBytes;
+                clientCompressed = true;
+              }
+            } catch (compErr) {
+              if (preserveName || !uploadBlob) {
+                throw new Error('Trình duyệt không giải mã được codec của file nhạc này để nén lại. Bạn có thể giữ nguyên file hiện tại hoặc tải lên file MP3 chuẩn.');
+              }
+              console.warn('[MuopBgMusic] Browser compression skipped, uploading original file:', compErr);
+              setProgress($panel, 12, 'Chuyển sang tải lên trực tiếp file nhạc gốc...', true);
+            }
+          } else if (uploadBlob) {
+            setProgress(
+              $panel,
+              5,
+              hasServerFfmpeg
+                ? `File lớn (${formatBytes(uploadBlob.size)}): tải lên phân mảnh & nén nhanh trên máy chủ...`
+                : `File lớn (${formatBytes(uploadBlob.size)}): đang chuẩn bị tải lên phân mảnh tốc độ cao...`,
+              true
+            );
+          }
+
+          if (!uploadBlob) {
+            throw new Error('Không có dữ liệu âm thanh để tải lên!');
+          }
+
+          const maxServerBytes = Number(muopConfig.maxUploadBytes) || (8 * 1024 * 1024);
+          const singleUploadLimit = Math.min(3 * 1024 * 1024, Math.max(512 * 1024, Math.floor(maxServerBytes * 0.6)));
+          let res;
+
+          if (uploadBlob.size > singleUploadLimit) {
+            res = await uploadChunkedBlob({
+              blob: uploadBlob,
+              uploadFileName,
+              customTitle,
+              preserveName,
+              targetTrackId,
+              clientCompressed,
+              origSizeBytes,
+              $panel,
+              $btn,
+              progressStart: clientCompressed ? 58 : 8,
+              progressEnd: 85
+            });
+          } else {
+            const $volInput = $panel.find('.muop-bg-music-admin-vol-slider');
+            const adminVolStr = $volInput.length ? String(parseInt($volInput.val(), 10) || 0) : '';
+            const formData = new FormData();
+            formData.append('action', 'muop_admin_upload_bg_music');
+            formData.append('nonce', muopConfig.nonce);
+            formData.append('bg_music_file', uploadBlob, uploadFileName);
+            formData.append('orig_size', String(origSizeBytes || uploadBlob.size));
+            if (adminVolStr !== '') formData.append('default_volume', adminVolStr);
+            if (customTitle) formData.append('bg_music_title', customTitle);
+            if (preserveName) formData.append('preserve_name', '1');
+            if (targetTrackId) formData.append('target_track_id', targetTrackId);
+            if (clientCompressed) formData.append('client_compressed', '1');
+
+            const sizeInfo = clientCompressed && origSizeBytes > finalSizeBytes
+              ? ` (${formatBytes(origSizeBytes)} → ${formatBytes(finalSizeBytes)})`
+              : ` (${formatBytes(finalSizeBytes)})`;
+
+            $btn.html('<i class="fa-solid fa-cloud-arrow-up"></i> Đang tải lên...');
+            setProgress($panel, 65, 'Đang tải file lên máy chủ' + sizeInfo + '...', true);
+
+            res = await new Promise((resolve, reject) => {
+              $.ajax({
+                url: muopConfig.ajaxUrl,
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                timeout: 0,
+                xhr: () => {
+                  const xhr = new window.XMLHttpRequest();
+                  if (xhr.upload) {
+                    xhr.upload.addEventListener('progress', (evt) => {
+                      if (evt.lengthComputable && evt.total > 0) {
+                        const upPct = 65 + Math.round((evt.loaded / evt.total) * 30);
+                        setProgress($panel, upPct, 'Đang tải lên máy chủ' + sizeInfo + '...', true);
+                      }
+                    });
+                  }
+                  return xhr;
+                },
+                success: (r) => resolve(r),
+                error: (xhr) => {
+                  let errorMsg = 'Lỗi kết nối máy chủ khi tải file nhạc!';
+                  if (xhr && xhr.responseJSON) errorMsg = getAjaxMsg(xhr.responseJSON, errorMsg);
+                  else if (xhr && xhr.responseText) errorMsg = getAjaxMsg(xhr.responseText, errorMsg);
+                  reject(new Error(errorMsg));
+                }
+              });
+            });
+
+            if (typeof res === 'string') {
+              try { res = JSON.parse(res); } catch (err) {}
+            }
+          }
+
+          if (!keepLocked) {
+            $btn.prop('disabled', false).html(origBtnHtml);
+            setProgress($panel, 100, '', false);
+          }
+
+          if (res && res.success) {
+            const d = res.data || {};
+            const reportedOrig = Number(d.origSize) || origSizeBytes;
+            const reportedFinal = Number(d.finalSize) || finalSizeBytes;
+            let msg = getAjaxMsg(res, 'Đã thêm bài nhạc mới!');
+            if (reportedOrig > reportedFinal && reportedFinal > 0) {
+              const pctSaved = Math.round(((reportedOrig - reportedFinal) / reportedOrig) * 100);
+              msg += ` (${formatBytes(reportedOrig)} → ${formatBytes(reportedFinal)}, giảm ${pctSaved}%)`;
+            }
+            $alert.removeClass('alert-error').addClass('alert-success').text(msg).fadeIn();
+            $('.muop-bg-music-panel').each((_, el) => {
+              renderPlaylistState($(el), d.bgMusic || null);
+            });
+            if (formToReset && !keepLocked) formToReset.reset();
+            try { sessionStorage.removeItem(this.STORAGE_KEY); } catch (err) {}
+            return { success: true, origSize: reportedOrig, finalSize: reportedFinal };
+          } else {
+            $alert.removeClass('alert-success').addClass('alert-error').text(getAjaxMsg(res, 'Không thể tải nhạc lên!')).fadeIn();
+            return { success: false };
+          }
+        } catch (err) {
+          if (!keepLocked) {
+            $btn.prop('disabled', false).html(origBtnHtml);
+            setProgress($panel, 0, '', false);
+          }
+          $alert
+            .removeClass('alert-success')
+            .addClass('alert-error')
+            .text(err && err.message ? err.message : 'Không thể nén hoặc tải file nhạc lên!')
+            .fadeIn();
+          return { success: false };
+        }
+      };
+
+      $(document).on('submit', '.muop-bg-music-upload-form', async (e) => {
+        e.preventDefault();
+        const form = e.currentTarget;
+        const $form = $(form);
+        const $panel = $form.closest('.muop-bg-music-panel');
+        const $alert = $panel.find('.muop-bg-music-alert');
+        const $btn = $form.find('.btn-upload-bg-music');
+        const fileInput = $form.find('.muop-bg-music-file-input')[0];
+
+        if (!fileInput || !fileInput.files || !fileInput.files.length) {
+          $alert.removeClass('alert-success').addClass('alert-error').text('Vui lòng chọn ít nhất 1 file nhạc để tải lên!').fadeIn();
+          return;
+        }
+
+        const files = Array.from(fileInput.files);
+        const customTitle = files.length === 1 ? ($form.find('input[name="bg_music_title"]').val() || '').trim() : '';
+        const origBtnHtml = $btn.html();
+
+        if (files.length === 1) {
+          await compressAndUploadBgMusic({
+            source: files[0],
+            origName: files[0].name || 'bg_music.mp3',
+            customTitle: customTitle,
+            preserveName: false,
+            $panel: $panel,
+            $btn: $btn,
+            origBtnHtml: origBtnHtml,
+            formToReset: form
+          });
+          return;
+        }
+
+        let successCount = 0;
+        let totalOrig = 0;
+        let totalFinal = 0;
+        $btn.prop('disabled', true);
+        for (let i = 0; i < files.length; i++) {
+          const f = files[i];
+          setProgress($panel, 5, `Đang xử lý bài ${i + 1}/${files.length}: ${f.name}...`, true);
+          const out = await compressAndUploadBgMusic({
+            source: f,
+            origName: f.name || ('bg_music_' + (i + 1) + '.mp3'),
+            customTitle: '',
+            preserveName: false,
+            $panel: $panel,
+            $btn: $btn,
+            origBtnHtml: origBtnHtml,
+            formToReset: null,
+            keepLocked: true
+          });
+          if (out && out.success) {
+            successCount++;
+            totalOrig += (out.origSize || 0);
+            totalFinal += (out.finalSize || 0);
+          }
+        }
+        $btn.prop('disabled', false).html(origBtnHtml);
+        setProgress($panel, 100, '', false);
+        form.reset();
+        if (successCount > 0) {
+          let sumMsg = `Đã nén & thêm thành công ${successCount}/${files.length} bài nhạc vào danh sách!`;
+          if (totalOrig > totalFinal && totalFinal > 0) {
+            const pct = Math.round(((totalOrig - totalFinal) / totalOrig) * 100);
+            sumMsg += ` (${formatBytes(totalOrig)} → ${formatBytes(totalFinal)}, giảm ${pct}%)`;
+          }
+          $alert.removeClass('alert-error').addClass('alert-success').text(sumMsg).fadeIn();
+        }
+      });
+
+      // Chuyển chế độ phát nhạc (4 chế độ)
+      $(document).on('click', '.muop-bgm-mode-card', (e) => {
+        e.preventDefault();
+        const $card = $(e.currentTarget);
+        const mode = $card.attr('data-mode') || '';
+        const $panel = $card.closest('.muop-bg-music-panel');
+        const $alert = $panel.find('.muop-bg-music-alert');
+        if (!mode) return;
+
+        $panel.find('.muop-bgm-mode-card').prop('disabled', true);
+        $.ajax({
+          url: muopConfig.ajaxUrl,
+          type: 'POST',
+          data: {
+            action: 'muop_admin_set_bg_music_mode',
+            nonce: muopConfig.nonce,
+            play_mode: mode
+          },
+          success: (res) => {
+            $panel.find('.muop-bgm-mode-card').prop('disabled', false);
+            if (typeof res === 'string') { try { res = JSON.parse(res); } catch (err) {} }
+            if (res && res.success) {
+              $alert.removeClass('alert-error').addClass('alert-success').text(getAjaxMsg(res, 'Đã cập nhật chế độ phát nhạc!')).fadeIn();
+              $('.muop-bg-music-panel').each((_, el) => {
+                renderPlaylistState($(el), (res.data && res.data.bgMusic) || null);
+              });
+              try { sessionStorage.removeItem(this.STORAGE_KEY); } catch (err) {}
+            } else {
+              $alert.removeClass('alert-success').addClass('alert-error').text(getAjaxMsg(res, 'Không thể cập nhật chế độ phát!')).fadeIn();
+            }
+          },
+          error: () => {
+            $panel.find('.muop-bgm-mode-card').prop('disabled', false);
+            $alert.removeClass('alert-success').addClass('alert-error').text('Lỗi kết nối máy chủ!').fadeIn();
+          }
+        });
+      });
+
+      // Chọn 1 bài nhạc duy nhất để phát
+      $(document).on('click', '.js-bgm-select-single', (e) => {
+        e.preventDefault();
+        const $btn = $(e.currentTarget);
+        const $item = $btn.closest('.muop-bgm-track-item');
+        const $panel = $btn.closest('.muop-bg-music-panel');
+        const $alert = $panel.find('.muop-bg-music-alert');
+        const trackId = $item.attr('data-track-id') || '';
+        if (!trackId) return;
+
+        $btn.prop('disabled', true);
+        $.ajax({
+          url: muopConfig.ajaxUrl,
+          type: 'POST',
+          data: {
+            action: 'muop_admin_set_bg_music_mode',
+            nonce: muopConfig.nonce,
+            play_mode: 'single_loop',
+            active_track_id: trackId
+          },
+          success: (res) => {
+            $btn.prop('disabled', false);
+            if (typeof res === 'string') { try { res = JSON.parse(res); } catch (err) {} }
+            if (res && res.success) {
+              $alert.removeClass('alert-error').addClass('alert-success').text('Đã chọn phát cố định 1 bài nhạc duy nhất!').fadeIn();
+              $('.muop-bg-music-panel').each((_, el) => {
+                renderPlaylistState($(el), (res.data && res.data.bgMusic) || null);
+              });
+              try { sessionStorage.removeItem(this.STORAGE_KEY); } catch (err) {}
+            } else {
+              $alert.removeClass('alert-success').addClass('alert-error').text(getAjaxMsg(res, 'Không thể chọn bài nhạc!')).fadeIn();
+            }
+          },
+          error: () => {
+            $btn.prop('disabled', false);
+            $alert.removeClass('alert-success').addClass('alert-error').text('Lỗi kết nối máy chủ!').fadeIn();
+          }
+        });
+      });
+
+      // Nghe thử từng bài trong danh sách
+      $(document).on('click', '.js-bgm-preview-track', (e) => {
+        e.preventDefault();
+        const $btn = $(e.currentTarget);
+        const $item = $btn.closest('.muop-bgm-track-item');
+        const $panel = $btn.closest('.muop-bg-music-panel');
+        const previewAudio = $panel.find('.muop-bg-music-preview-audio')[0];
+        const trackUrl = $item.attr('data-track-url') || '';
+        const trackName = $item.attr('data-track-name') || 'Nhạc nền';
+        const $pill = $panel.find('.muop-bg-music-admin-pill');
+        if (!previewAudio || !trackUrl) return;
+
+        const isSamePlaying = !previewAudio.paused && previewAudio.getAttribute('data-preview-url') === trackUrl;
+        $panel.find('.js-bgm-preview-track').each((_, el) => {
+          $(el).find('i').attr('class', 'fa-solid fa-play');
+          $(el).find('span').text('Nghe');
+        });
+
+        if (isSamePlaying) {
+          previewAudio.pause();
+          $pill.removeClass('is-playing');
+          $pill.find('.muop-bg-music-state-icon i').attr('class', 'fa-solid fa-play');
+          return;
+        }
+
+        const liveAudio = document.getElementById('muopSiteBgMusicAudio');
+        if (liveAudio && !liveAudio.paused) liveAudio.pause();
+
+        previewAudio.src = trackUrl;
+        previewAudio.setAttribute('data-preview-url', trackUrl);
+        const $sl = $panel.find('.muop-bg-music-admin-vol-slider');
+        if ($sl.length) {
+          const iv = Math.min(100, Math.max(0, parseInt($sl.val(), 10) || 60));
+          previewAudio.volume = iv / 100;
+          previewAudio.muted = (iv === 0);
+        }
+        previewAudio.play().then(() => {
+          $pill.addClass('is-playing');
+          $pill.find('.muop-bg-music-label').text(trackName);
+          $pill.find('.muop-bg-music-state-icon i').attr('class', 'fa-solid fa-pause');
+          $btn.find('i').attr('class', 'fa-solid fa-pause');
+          $btn.find('span').text('Dừng');
+        }).catch(() => {});
+      });
+
+      // Nén từng bài nhạc trong danh sách
+      $(document).on('click', '.js-bgm-compress-track', (e) => {
+        e.preventDefault();
+        const $btn = $(e.currentTarget);
+        const $item = $btn.closest('.muop-bgm-track-item');
+        const $panel = $btn.closest('.muop-bg-music-panel');
+        const $alert = $panel.find('.muop-bg-music-alert');
+        const trackId = $item.attr('data-track-id') || '';
+        const musicUrl = $item.attr('data-track-url') || '';
+        const musicName = $item.attr('data-track-name') || 'bg_music';
+        const musicSize = parseInt($item.attr('data-track-size'), 10) || 0;
+        if (!musicUrl || !trackId) return;
+
+        if (muopConfig.hasFfmpeg) {
+          const origHtml = $btn.html();
+          $alert.hide();
+          $btn.prop('disabled', true).html('<i class="fa-solid fa-bolt fa-spin"></i> Đang nén...');
+          setProgress($panel, 55, `Đang nén gọn "${musicName}" trên máy chủ...`, true);
+          $.ajax({
+            url: muopConfig.ajaxUrl,
+            type: 'POST',
+            timeout: 0,
+            data: {
+              action: 'muop_admin_compress_existing_bg_music',
+              nonce: muopConfig.nonce,
+              track_id: trackId
+            },
+            success: (res) => {
+              $btn.prop('disabled', false).html(origHtml);
+              setProgress($panel, 100, '', false);
+              if (typeof res === 'string') { try { res = JSON.parse(res); } catch (err) {} }
+              if (res && res.success) {
+                const d = res.data || {};
+                let msg = getAjaxMsg(res, 'Đã nén nhạc nền thành công!');
+                const reportedOrig = Number(d.origSize) || musicSize;
+                const reportedFinal = Number(d.finalSize) || 0;
+                if (reportedOrig > reportedFinal && reportedFinal > 0) {
+                  const pctSaved = Math.round(((reportedOrig - reportedFinal) / reportedOrig) * 100);
+                  msg += ` (${formatBytes(reportedOrig)} → ${formatBytes(reportedFinal)}, giảm ${pctSaved}%)`;
+                }
+                $alert.removeClass('alert-error').addClass('alert-success').text(msg).fadeIn();
+                $('.muop-bg-music-panel').each((_, el) => {
+                  renderPlaylistState($(el), d.bgMusic || null);
+                });
+              } else {
+                $alert.removeClass('alert-success').addClass('alert-error').text(getAjaxMsg(res, 'Không thể nén bài nhạc này!')).fadeIn();
+              }
+            },
+            error: (xhr) => {
+              $btn.prop('disabled', false).html(origHtml);
+              setProgress($panel, 0, '', false);
+              let errorMsg = 'Lỗi kết nối máy chủ khi nén nhạc!';
+              if (xhr && xhr.responseJSON) errorMsg = getAjaxMsg(xhr.responseJSON, errorMsg);
+              $alert.removeClass('alert-success').addClass('alert-error').text(errorMsg).fadeIn();
+            }
+          });
+          return;
+        }
+
+        if (musicSize > 18 * 1024 * 1024) {
+          $alert
+            .removeClass('alert-success')
+            .addClass('alert-error')
+            .text('Bài nhạc này quá lớn để nén trực tiếp trong trình duyệt (cần FFmpeg trên máy chủ).')
+            .fadeIn();
+          return;
+        }
+
+        compressAndUploadBgMusic({
+          source: musicUrl,
+          origName: musicName + '.mp3',
+          customTitle: '',
+          preserveName: true,
+          targetTrackId: trackId,
+          $panel: $panel,
+          $btn: $btn,
+          origBtnHtml: $btn.html(),
+          formToReset: null
+        });
+      });
+
+      // Xóa bài nhạc -> chuyển vào Thùng rác
+      $(document).on('click', '.js-bgm-delete-track', (e) => {
+        e.preventDefault();
+        const $btn = $(e.currentTarget);
+        const $item = $btn.closest('.muop-bgm-track-item');
+        const $panel = $btn.closest('.muop-bg-music-panel');
+        const $alert = $panel.find('.muop-bg-music-alert');
+        const trackId = $item.attr('data-track-id') || '';
+        const trackName = $item.attr('data-track-name') || 'bài nhạc này';
+        if (!trackId) return;
+
+        const doDelete = () => {
+          $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Đang xóa...');
+          $.ajax({
+            url: muopConfig.ajaxUrl,
+            type: 'POST',
+            data: {
+              action: 'muop_admin_delete_bg_music',
+              nonce: muopConfig.nonce,
+              track_id: trackId
+            },
+            success: (res) => {
+              if (typeof res === 'string') { try { res = JSON.parse(res); } catch (err) {} }
+              if (res && res.success) {
+                $alert.removeClass('alert-error').addClass('alert-success').text(getAjaxMsg(res, 'Đã chuyển bài nhạc vào Thùng rác!')).fadeIn();
+                const bm = (res.data && res.data.bgMusic) || null;
+                $('.muop-bg-music-panel').each((_, el) => {
+                  renderPlaylistState($(el), bm);
+                });
+                if (!bm || !bm.tracks || !bm.tracks.length) {
+                  const liveAudio = document.getElementById('muopSiteBgMusicAudio');
+                  if (liveAudio) {
+                    liveAudio.pause();
+                    liveAudio.remove();
+                  }
+                  $('.muop-hm-widget').fadeOut(200, function() { $(this).remove(); });
+                }
+                try { sessionStorage.removeItem(this.STORAGE_KEY); } catch (err) {}
+              } else {
+                $btn.prop('disabled', false).html('<i class="fa-solid fa-trash-can"></i> Xóa');
+                $alert.removeClass('alert-success').addClass('alert-error').text(getAjaxMsg(res, 'Không thể xóa bài nhạc!')).fadeIn();
+              }
+            },
+            error: (xhr) => {
+              $btn.prop('disabled', false).html('<i class="fa-solid fa-trash-can"></i> Xóa');
+              let errorMsg = 'Lỗi kết nối máy chủ!';
+              if (xhr && xhr.responseJSON) errorMsg = getAjaxMsg(xhr.responseJSON, errorMsg);
+              $alert.removeClass('alert-success').addClass('alert-error').text(errorMsg).fadeIn();
+            }
+          });
+        };
+
+        if (typeof muopConfirm === 'function') {
+          muopConfirm(
+            `Chuyển "${trackName}" vào Thùng rác? (Bạn có thể khôi phục lại trong vòng 15 ngày)`,
+            doDelete,
+            null,
+            { title: 'Chuyển Nhạc Vào Thùng Rác', confirmText: 'Đưa vào Thùng rác', cancelText: 'Hủy', isDanger: true }
+          );
+        } else if (window.confirm(`Chuyển "${trackName}" vào Thùng rác?`)) {
+          doDelete();
+        }
+      });
+
+      // Khôi phục bài nhạc từ Thùng rác
+      $(document).on('click', '.js-bgm-restore-trash', (e) => {
+        e.preventDefault();
+        const $btn = $(e.currentTarget);
+        const $item = $btn.closest('.muop-bgm-track-item');
+        const $panel = $btn.closest('.muop-bg-music-panel');
+        const $alert = $panel.find('.muop-bg-music-alert');
+        const trashId = $item.attr('data-trash-id') || '';
+        if (!trashId) return;
+
+        $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Đang khôi phục...');
+        $.ajax({
+          url: muopConfig.ajaxUrl,
+          type: 'POST',
+          data: {
+            action: 'muop_admin_restore_bg_music_trash',
+            nonce: muopConfig.nonce,
+            trash_id: trashId
+          },
+          success: (res) => {
+            if (typeof res === 'string') { try { res = JSON.parse(res); } catch (err) {} }
+            if (res && res.success) {
+              $alert.removeClass('alert-error').addClass('alert-success').text(getAjaxMsg(res, 'Đã khôi phục bài nhạc!')).fadeIn();
+              $('.muop-bg-music-panel').each((_, el) => {
+                renderPlaylistState($(el), (res.data && res.data.bgMusic) || null);
+              });
+            } else {
+              $btn.prop('disabled', false).html('<i class="fa-solid fa-rotate-left"></i> Khôi phục');
+              $alert.removeClass('alert-success').addClass('alert-error').text(getAjaxMsg(res, 'Không thể khôi phục bài nhạc!')).fadeIn();
+            }
+          },
+          error: () => {
+            $btn.prop('disabled', false).html('<i class="fa-solid fa-rotate-left"></i> Khôi phục');
+            $alert.removeClass('alert-success').addClass('alert-error').text('Lỗi kết nối máy chủ!').fadeIn();
+          }
+        });
+      });
+
+      // Xóa vĩnh viễn 1 bài hoặc dọn sạch Thùng rác nhạc nền
+      $(document).on('click', '.js-bgm-purge-trash, .js-bgm-purge-all-trash', (e) => {
+        e.preventDefault();
+        const $btn = $(e.currentTarget);
+        const $panel = $btn.closest('.muop-bg-music-panel');
+        const $alert = $panel.find('.muop-bg-music-alert');
+        const isAll = $btn.hasClass('js-bgm-purge-all-trash');
+        const trashId = isAll ? 'all' : ($btn.closest('.muop-bgm-track-item').attr('data-trash-id') || '');
+        if (!trashId) return;
+
+        const doPurge = () => {
+          $btn.prop('disabled', true);
+          $.ajax({
+            url: muopConfig.ajaxUrl,
+            type: 'POST',
+            data: {
+              action: 'muop_admin_purge_bg_music_trash',
+              nonce: muopConfig.nonce,
+              trash_id: trashId
+            },
+            success: (res) => {
+              if (typeof res === 'string') { try { res = JSON.parse(res); } catch (err) {} }
+              if (res && res.success) {
+                $alert.removeClass('alert-error').addClass('alert-success').text(getAjaxMsg(res, 'Đã xóa vĩnh viễn!')).fadeIn();
+                $('.muop-bg-music-panel').each((_, el) => {
+                  renderPlaylistState($(el), (res.data && res.data.bgMusic) || null);
+                });
+              } else {
+                $btn.prop('disabled', false);
+                $alert.removeClass('alert-success').addClass('alert-error').text(getAjaxMsg(res, 'Không thể xóa vĩnh viễn!')).fadeIn();
+              }
+            },
+            error: () => {
+              $btn.prop('disabled', false);
+              $alert.removeClass('alert-success').addClass('alert-error').text('Lỗi kết nối máy chủ!').fadeIn();
+            }
+          });
+        };
+
+        const msg = isAll ? 'Xóa vĩnh viễn toàn bộ bài nhạc trong Thùng rác?' : 'Xóa vĩnh viễn bài nhạc này khỏi Thùng rác?';
+        if (typeof muopConfirm === 'function') {
+          muopConfirm(msg, doPurge, null, { title: 'Xóa Vĩnh Viễn', confirmText: 'Xóa Hẳn', cancelText: 'Hủy', isDanger: true });
+        } else if (window.confirm(msg)) {
+          doPurge();
+        }
+      });
+    }
+  };
+
+  // 28. CHỮ CHẠY TRANG CHỦ (ADMIN EDITOR)
+  const HomeMarqueeAdminManager = {
+    init() {
+      const $form = $('#muopHomeMarqueeAdminForm');
+      if (!$form.length) return;
+
+      const syncPreview = () => {
+        const enabled = $('#muopMarqueeEnabledInput').is(':checked');
+        const txt = $('#muopMarqueeTextInput').val() || '';
+        const sep = $('#muopMarqueeSepInput').val() || '';
+        const speed = parseInt($('#muopMarqueeSpeedInput').val(), 10) || 16;
+
+        $('#muopMarqueeAdminPreview').css('opacity', enabled ? '1' : '0.45');
+        $('.js-mq-prev-text').text(txt || 'Chưa có nội dung...');
+        $('.js-mq-prev-sep').text(sep).toggle(Boolean(sep.trim()));
+        $('#muopMarqueePreviewTrack').css('animation-duration', speed + 's');
+      };
+
+      $(document).on('input change', '#muopMarqueeEnabledInput, #muopMarqueeTextInput, #muopMarqueeSepInput, #muopMarqueeSpeedInput', syncPreview);
+
+      $('#muopMarqueeResetBtn').on('click', () => {
+        $('#muopMarqueeEnabledInput').prop('checked', true);
+        $('#muopMarqueeTextInput').val('Chúc các bạn có một mùa Giáng Sinh an lành và vui vẻ');
+        $('#muopMarqueeSepInput').val('❄️ 🎄 ✨');
+        $('#muopMarqueeSpeedInput').val('16');
+        syncPreview();
+      });
+
+      $form.on('submit', (e) => {
+        e.preventDefault();
+        const $btn = $('#muopMarqueeSaveBtn');
+        const $alert = $('#muopMarqueeAdminAlert');
+        const origHtml = $btn.html();
+        $alert.hide();
+        $btn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...');
+
+        $.ajax({
+          url: muopConfig.ajaxUrl,
+          type: 'POST',
+          data: {
+            action: 'muop_admin_save_home_marquee',
+            nonce: muopConfig.nonce,
+            enabled: $('#muopMarqueeEnabledInput').is(':checked') ? '1' : '0',
+            text: ($('#muopMarqueeTextInput').val() || '').trim(),
+            sep: ($('#muopMarqueeSepInput').val() || '').trim(),
+            speed: $('#muopMarqueeSpeedInput').val() || '16'
+          },
+          success: (res) => {
+            $btn.prop('disabled', false).html(origHtml);
+            if (typeof res === 'string') { try { res = JSON.parse(res); } catch (err) {} }
+            if (res && res.success) {
+              $alert.removeClass('alert-error').addClass('alert-success').text(getAjaxMsg(res, 'Đã lưu chữ chạy trang chủ!')).fadeIn();
+            } else {
+              $alert.removeClass('alert-success').addClass('alert-error').text(getAjaxMsg(res, 'Không thể lưu nội dung!')).fadeIn();
+            }
+          },
+          error: (xhr) => {
+            $btn.prop('disabled', false).html(origHtml);
+            let msg = 'Lỗi kết nối máy chủ!';
+            if (xhr && xhr.responseJSON) msg = getAjaxMsg(xhr.responseJSON, msg);
+            $alert.removeClass('alert-success').addClass('alert-error').text(msg).fadeIn();
+          }
+        });
+      });
+    }
+  };
+
   // INITIALIZE ALL
   $(document).ready(() => {
     try {
@@ -11337,6 +13398,9 @@
     safeInit('ScheduleStoryManager', () => ScheduleStoryManager.init());
     safeInit('NominatedCarouselManager', () => NominatedCarouselManager.init());
     safeInit('OnlineVisitorTracker', () => OnlineVisitorTracker.init());
+    safeInit('WinterSnowManager', () => WinterSnowManager.init());
+    safeInit('SiteBgMusicManager', () => SiteBgMusicManager.init());
+    safeInit('HomeMarqueeAdminManager', () => HomeMarqueeAdminManager.init());
   });
 
 })(jQuery);

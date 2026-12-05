@@ -376,8 +376,9 @@ if ($genres === false) {
                 </form>
             </div>
 
-            <!-- Controls: Dark/Light Mode & Auth / Profile -->
+            <!-- Controls: Music + Dark/Light Mode & Auth / Profile -->
             <div class="header-actions">
+                <?php if (function_exists('muop_render_header_bg_music_control')) { muop_render_header_bg_music_control('desktop'); } ?>
                 <!-- Theme Toggle Button -->
                 <button type="button" class="theme-toggle-btn" title="Chuyển chế độ Sáng / Tối">
                     <i class="fa-solid fa-moon"></i>
@@ -509,7 +510,7 @@ if ($genres === false) {
             </div>
         </div>
 
-        <!-- HÀNG 2 TRÊN ĐIỆN THOẠI: TÌM KIẾM RIÊNG BIỆT (TRÁNH CHE KHUẤT TÊN) -->
+        <!-- HÀNG 2 TRÊN ĐIỆN THOẠI: TÌM KIẾM + NÚT NHẠC NỀN -->
         <div class="mobile-search-row">
             <div class="container mobile-search-container">
                 <form role="search" method="get" class="mobile-search-bar" action="<?php echo esc_url(home_url('/')); ?>">
@@ -520,6 +521,7 @@ if ($genres === false) {
                         <i class="fa-solid fa-magnifying-glass"></i>
                     </button>
                 </form>
+                <?php if (function_exists('muop_render_header_bg_music_control')) { muop_render_header_bg_music_control('mobile'); } ?>
             </div>
         </div>
     </div>
@@ -587,11 +589,6 @@ if ($genres === false) {
                     </a>
                 </li>
                 <?php if ($is_logged_in) : ?>
-                    <li class="<?php echo (is_page('team-dich') || is_tax('team_dich')) ? 'active' : ''; ?>">
-                        <a href="<?php echo esc_url(home_url('/team-dich/')); ?>">
-                            <i class="fa-solid fa-users"></i> Team Dịch
-                        </a>
-                    </li>
                     <li class="has-tu-truyen-dropdown <?php echo is_page('tu-truyen') ? 'active' : ''; ?>">
                         <a href="<?php echo esc_url(home_url('/tu-truyen/')); ?>" class="nav-tu-truyen-btn" id="navTuTruyenToggle">
                             <i class="fa-solid fa-bookmark"></i> Tủ Truyện <i class="fa-solid fa-caret-down caret-tu-truyen" style="font-size: 11px; margin-left: 3px;"></i>

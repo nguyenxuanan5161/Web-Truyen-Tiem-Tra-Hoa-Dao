@@ -12,7 +12,9 @@ netstat -ano | findstr ":3306" | findstr "LISTENING" >nul
 if errorlevel 1 (
     echo [..] Dang khoi dong MySQL Server [Port 3306]...
     if not exist "%~dp0tmp" mkdir "%~dp0tmp"
-    if exist "C:\Program Files\xampp\mysql\bin\mysqld.exe" (
+    if exist "%~dp0mysql_data\my_custom.ini" (
+        start /b "" "C:\Program Files\xampp\mysql\bin\mysqld.exe" --defaults-file="%~dp0mysql_data\my_custom.ini"
+    ) else if exist "C:\Program Files\xampp\mysql\bin\mysqld.exe" (
         start /b "" "C:\Program Files\xampp\mysql\bin\mysqld.exe" --defaults-file="C:\Program Files\xampp\mysql\bin\my.ini" --tmpdir="%~dp0tmp"
     ) else if exist "C:\xampp\mysql\bin\mysqld.exe" (
         start /b "" "C:\xampp\mysql\bin\mysqld.exe" --defaults-file="C:\xampp\mysql\bin\my.ini" --tmpdir="%~dp0tmp"
@@ -42,7 +44,8 @@ if errorlevel 1 (
 )
 
 :: 3. Lay IP mang LAN de vao bang dien thoai
-for /f "tokens=*" %%i in ('powershell -NoProfile -Command "(Get-NetIPConfiguration | Where-Object IPv4DefaultGateway | ForEach-Object { $_.IPv4Address.IPAddress })"') do set LOCAL_IP=%%i
+for /f "tokens=*" %%i in ('powershell -NoProfile -Command "(Get-NetIPAddress -AddressFamily IPv4 -InterfaceAlias 'Wi-Fi*','Ethernet*' -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' } | Select-Object -First 1).IPAddress"') do set LOCAL_IP=%%i
+if "%LOCAL_IP%"=="" for /f "tokens=*" %%i in ('powershell -NoProfile -Command "(Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue | Where-Object { $_.IPAddress -notmatch '^(127\.|169\.254\.)' } | Select-Object -First 1).IPAddress"') do set LOCAL_IP=%%i
 if "%LOCAL_IP%"=="" set LOCAL_IP=192.168.1.182
 
 echo.

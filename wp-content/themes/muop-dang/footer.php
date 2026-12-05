@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) exit;
 ?>
 </main><!-- .site-main -->
 
-<?php if (!is_page_template('templates/page-quan-ly-admin.php')) : ?>
+<?php if (!function_exists('muop_is_admin_dashboard_page') || !muop_is_admin_dashboard_page()) : ?>
 <footer class="site-footer">
     <div class="container">
         <div class="footer-content">
@@ -54,36 +54,35 @@ if (!defined('ABSPATH')) exit;
     </div>
 </div>
 
-<!-- POPUP SHOPEE GATEKEEPER MODAL TOÀN TRANG (KHÔNG XUẤT HIỆN CHO ADMIN) -->
-<?php if (!muop_is_admin()) : ?>
+<!-- POPUP SHOPEE GATEKEEPER MODAL TOÀN TRANG (MỞ KHÓA ĐỌC TRUYỆN & NGHE AUDIO) -->
+
 <?php $global_shopee_url = get_option('muop_shopee_url', 'https://s.shopee.vn/4qG9lQO2rp'); ?>
-<div id="shopeeGatekeeperModal" class="shopee-gatekeeper-overlay" style="display: none;" aria-hidden="true">
+<div id="shopeeGatekeeperModal" class="shopee-gatekeeper-overlay" style="display: none; z-index: 999999;" aria-hidden="true">
     <div class="shopee-modal-card">
         <button type="button" class="btn-close-shopee-modal" id="btnCloseShopeeModal" title="Đóng" aria-label="Đóng">
             <i class="fa-solid fa-xmark"></i>
         </button>
-        <div class="shopee-modal-icon">
+        <div class="shopee-modal-icon" id="shopeeModalIcon">
             <i class="fa-solid fa-gift"></i>
         </div>
-        <h3 class="shopee-modal-title">Ủng Hộ Mướp Đắng Nhé! 🌱</h3>
+        <h3 class="shopee-modal-title" id="shopeeModalTitle">Ủng Hộ Mướp Đắng Nhé! 🌱</h3>
         
-        <div class="shopee-modal-msg">
+        <div class="shopee-modal-msg" id="shopeeModalMsg">
             <p style="margin-bottom: 8px;"><strong>Để giúp Mướp có thể duy trì web lâu dài mọi người click vào link này nha.</strong></p>
             <p style="font-size: 13px; color: var(--text-muted); margin: 0;">Bạn cần nhấn mở link Shopee dưới đây để hệ thống tự động mở khóa chương truyện này cho bạn đọc tiếp nhé!</p>
         </div>
 
         <div class="shopee-modal-btn-wrap">
             <a href="<?php echo esc_url($global_shopee_url); ?>" id="btnShopeeUnlock" class="btn btn-shopee" target="_blank" rel="noopener noreferrer">
-                <i class="fa-solid fa-bag-shopping"></i> Nhấn Vào Đây Để Mở Khóa Đọc Tiếp
+                <i class="fa-solid fa-bag-shopping"></i> <span id="shopeeModalBtnText">Nhấn Vào Đây Để Mở Khóa Đọc Tiếp</span>
             </a>
         </div>
 
-        <p class="shopee-modal-note">
+        <p class="shopee-modal-note" id="shopeeModalNote">
             <i class="fa-solid fa-circle-check" style="color: var(--primary-green);"></i> Chỉ cần 1 lượt click ủng hộ, chương truyện sẽ được mở khóa ngay lập tức!
         </p>
     </div>
 </div>
-<?php endif; ?>
 
 <!-- MODAL CHI TIẾT & ĐỐI THOẠI BÁO LỖI CHƯƠNG (HỖ TRỢ ĐỘC GIẢ, DỊCH GIẢ, ADMIN) -->
 <div class="modal-backdrop" id="reportDialogueModal" style="display: none;" aria-hidden="true">
@@ -206,6 +205,8 @@ if (!defined('ABSPATH')) exit;
             </div>
         </div>
     </div>
+</div>
+
 <!-- MODAL DUYỆT & RÀ SOÁT TỪ NHẠY CẢM TRONG TRUYỆN -->
 <div class="modal-backdrop" id="modalSensitiveWordReview" style="display: none; z-index: 999999999;" aria-hidden="true">
     <div class="modal-content sensitive-review-modal-content" style="max-width: 720px; width: 95%; max-height: 90vh; display: flex; flex-direction: column; padding: 0; border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.35);">
@@ -333,7 +334,34 @@ $donate_modal_file = get_template_directory() . '/templates/modal-donate-team.ph
 if (file_exists($donate_modal_file)) {
     include $donate_modal_file;
 }
+
+// Include Modal Cảnh Báo Mở Bằng Trình Duyệt Ngoài (In-App Browser Blocker - Hình 3)
+$inapp_modal_file = get_template_directory() . '/templates/modal-inapp-browser.php';
+if (file_exists($inapp_modal_file)) {
+    include $inapp_modal_file;
+}
 ?>
+
+<?php if (!function_exists('muop_is_admin_dashboard_page') || !muop_is_admin_dashboard_page()) : ?>
+<canvas id="muopSnowCanvas" class="muop-snow-canvas" aria-hidden="true"></canvas>
+<?php
+$site_bg_payload = function_exists('muop_get_bg_music_public_payload') ? muop_get_bg_music_public_payload() : null;
+if (!empty($site_bg_payload['tracks'])) :
+    $first_bg_url = $site_bg_payload['tracks'][0]['url'];
+    $site_bg_vol = isset($site_bg_payload['defaultVolume']) ? (int) $site_bg_payload['defaultVolume'] : 60;
+    $site_bg_vol_ver = isset($site_bg_payload['volumeVer']) ? (int) $site_bg_payload['volumeVer'] : 1;
+?>
+<script type="application/json" id="muopBgMusicPlaylistData"><?php echo wp_json_encode($site_bg_payload); ?></script>
+<audio id="muopSiteBgMusicAudio"
+       src="<?php echo esc_url($first_bg_url); ?>"
+       data-music-url="<?php echo esc_url($first_bg_url); ?>"
+       data-default-volume="<?php echo $site_bg_vol; ?>"
+       data-volume-ver="<?php echo $site_bg_vol_ver; ?>"
+       preload="auto"
+       playsinline
+       style="display:none;"></audio>
+<?php endif; ?>
+<?php endif; ?>
 
 <?php wp_footer(); ?>
 </body>

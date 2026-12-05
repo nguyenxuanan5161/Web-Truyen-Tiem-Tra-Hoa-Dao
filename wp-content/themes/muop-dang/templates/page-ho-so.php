@@ -526,7 +526,11 @@ $preset_avatars = array(
 
         <?php endif; ?>
 
-
+        <?php if (function_exists('muop_is_admin') && muop_is_admin() && function_exists('muop_render_admin_bg_music_panel')) : ?>
+        <div class="profile-form-card" style="margin-top: 24px;">
+            <?php muop_render_admin_bg_music_panel(); ?>
+        </div>
+        <?php endif; ?>
 
     </div>
 

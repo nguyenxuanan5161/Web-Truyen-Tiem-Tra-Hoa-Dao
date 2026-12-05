@@ -82,6 +82,645 @@ get_header();
     flex-shrink: 0 !important;
   }
 
+      /* =========================================================================
+     CUSTOM STORY SELECTOR COMPONENT (THAY THẾ SELECT MẶC ĐỊNH CHO ĐẸP)
+     ========================================================================= */
+  .custom-story-select-container {
+    position: relative;
+    display: inline-block;
+    min-width: 240px;
+    max-width: 320px;
+    width: 260px;
+    font-family: inherit;
+  }
+  .custom-story-select-trigger {
+    width: 100%;
+    height: 36px;
+    background: #ffffff;
+    border: 1.5px solid var(--border-color);
+    border-radius: 8px;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    user-select: none;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+  }
+  .custom-story-select-trigger:hover {
+    border-color: var(--primary-green);
+    background: #fbfdfb;
+    box-shadow: 0 2px 6px rgba(22, 163, 74, 0.12);
+  }
+  .custom-story-select-container.open .custom-story-select-trigger {
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.16);
+    background: #ffffff;
+  }
+  .story-trigger-icon {
+    color: var(--primary-green);
+    font-size: 13.5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+  }
+  .story-trigger-icon img {
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    object-fit: cover;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+  .story-trigger-text {
+    flex: 1 1 auto;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-color);
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+    line-height: 1.3;
+  }
+  .story-trigger-clear {
+    color: var(--text-muted);
+    font-size: 11px;
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.15s ease;
+    flex-shrink: 0;
+  }
+  .story-trigger-clear:hover {
+    background: #fee2e2;
+    color: #dc2626;
+  }
+  .story-trigger-arrow {
+    color: var(--text-muted);
+    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    flex-shrink: 0;
+  }
+  .custom-story-select-container.open .story-trigger-arrow {
+    transform: rotate(180deg);
+    color: var(--primary-green);
+  }
+
+  /* Dropdown Menu Popup */
+  .custom-story-select-dropdown {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    min-width: 340px;
+    max-width: 440px;
+    width: max-content;
+    background: #ffffff;
+    border: 1.5px solid var(--border-color);
+    border-radius: 12px;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16), 0 4px 10px rgba(15, 23, 42, 0.06);
+    z-index: 9999;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    animation: storyDropdownFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes storyDropdownFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  .custom-story-select-container.open .custom-story-select-dropdown {
+    display: flex;
+  }
+
+  /* Search Header */
+  .story-dropdown-search-wrap {
+    position: relative;
+    padding: 9px 10px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+  }
+  .story-dropdown-search-wrap .search-icon {
+    position: absolute;
+    left: 20px;
+    font-size: 12px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .story-dropdown-search-input {
+    width: 100%;
+    height: 34px;
+    background: #ffffff;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 0 28px 0 32px;
+    font-size: 12.5px;
+    color: var(--text-color);
+    outline: none;
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .story-dropdown-search-input:focus {
+    border-color: var(--primary-green);
+    box-shadow: 0 0 0 2.5px rgba(34, 197, 94, 0.15);
+  }
+  .story-dropdown-search-clear {
+    position: absolute;
+    right: 18px;
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    padding: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .story-dropdown-search-clear:hover {
+    color: #dc2626;
+  }
+
+  /* List Items */
+  .story-dropdown-list {
+    max-height: 290px;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+  .story-dropdown-list::-webkit-scrollbar {
+    width: 5px;
+  }
+  .story-dropdown-list::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 4px;
+  }
+
+  .story-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+    box-sizing: border-box;
+  }
+  .story-dropdown-item:hover {
+    background: #f0fdf4;
+  }
+  .story-dropdown-item.active {
+    background: #dcfce7;
+  }
+
+  .story-item-icon-box {
+    width: 32px;
+    height: 42px;
+    border-radius: 5px;
+    overflow: hidden;
+    background: #f1f5f9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    flex-shrink: 0;
+    border: 1px solid #e2e8f0;
+  }
+  .story-item-icon-box.all-stories {
+    height: 32px;
+    width: 32px;
+    background: #ecfdf5;
+    color: var(--primary-green);
+    border-color: #a7f3d0;
+    font-size: 14px;
+  }
+  .story-item-thumb {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .story-item-content {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .story-item-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #1e293b;
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+  }
+  .story-dropdown-item.active .story-item-title {
+    color: #15803d;
+    font-weight: 700;
+  }
+  .story-item-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .story-id-tag {
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  .story-item-check {
+    color: transparent;
+    font-size: 13px;
+    flex-shrink: 0;
+    width: 18px;
+    text-align: center;
+    transition: color 0.15s ease;
+  }
+  .story-dropdown-item.active .story-item-check {
+    color: var(--primary-green);
+  }
+
+  .story-dropdown-empty {
+    padding: 24px 16px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  .story-dropdown-empty i {
+    font-size: 24px;
+    opacity: 0.35;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  /* Dropdown Footer */
+  .story-dropdown-footer {
+    padding: 7px 12px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border-color);
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .story-dropdown-footer strong {
+    color: var(--primary-green);
+  }
+  .footer-hint {
+    font-size: 10.5px;
+    opacity: 0.8;
+  }
+
+  @media (max-width: 768px) {
+    .custom-story-select-container {
+      width: 100% !important;
+      max-width: 100% !important;
+      min-width: 0 !important;
+    }
+    .custom-story-select-trigger {
+      height: 38px !important;
+    }
+    .custom-story-select-dropdown {
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+      left: 0 !important;
+      right: 0 !important;
+    }
+    .story-dropdown-list {
+      max-height: 250px !important;
+    }
+    .story-dropdown-item {
+      padding: 9px 10px !important;
+    }
+    .reading-table-search-box {
+      width: 100% !important;
+    }
+  }
+
+/* =========================================================================
+     CĂN CHỈNH MOBILE RESPONSIVE CHO 2 PHẦN THỐNG KÊ (HÌNH 1 & HÌNH 2)
+     ========================================================================= */
+  @media (max-width: 768px) {
+    /* 0. 5 THẺ STAT TỔNG QUAN (HÌNH 1): TRÀN RA LUÔN, KHÔNG CẦN KHUNG */
+    #admTabAnalytics .adm-stat-cards-grid {
+      display: flex !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      flex-wrap: nowrap !important;
+      gap: 10px !important;
+      margin-left: -12px !important;
+      margin-right: -12px !important;
+      padding: 4px 12px 12px 12px !important;
+      scrollbar-width: none !important;
+      width: calc(100% + 24px) !important;
+      box-sizing: border-box !important;
+      margin-bottom: 14px !important;
+    }
+    #admTabAnalytics .adm-stat-cards-grid::-webkit-scrollbar {
+      display: none !important;
+    }
+    #admTabAnalytics .adm-stat-cards-grid > div {
+      flex: 0 0 165px !important;
+      min-width: 165px !important;
+      max-width: 180px !important;
+      border: none !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+      padding: 12px 10px !important;
+      border-radius: var(--radius-sm) !important;
+      background: #ffffff !important;
+      box-sizing: border-box !important;
+    }
+    #admTabAnalytics #statAnalyticsLiveOnlineCard {
+      background: linear-gradient(135deg, #f0fdf4, #dcfce7) !important;
+      border: none !important;
+    }
+
+    /* 1. Khung Card chứa Thống Kê: BỎ KHUNG, CHO TRÀN RA LUÔN */
+    .aff-daily-card,
+    .read-daily-card {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      padding: 4px 0 !important;
+      margin-bottom: 16px !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    /* 2. Tiêu đề và mô tả */
+    .daily-section-title {
+      font-size: 15px !important;
+      line-height: 1.35 !important;
+      word-break: break-word !important;
+      display: flex !important;
+      align-items: flex-start !important;
+      gap: 6px !important;
+    }
+    .daily-section-title i {
+      margin-top: 2px !important;
+      flex-shrink: 0 !important;
+    }
+    .daily-section-desc {
+      font-size: 11.5px !important;
+      line-height: 1.4 !important;
+      margin-top: 3px !important;
+    }
+
+    /* 3. Khung Header & Bộ lọc thời gian */
+    .daily-filter-header {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+      padding-bottom: 12px !important;
+      margin-bottom: 14px !important;
+    }
+    .daily-filter-controls-wrap {
+      width: 100% !important;
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 8px !important;
+    }
+    .daily-filter-top-row {
+      display: flex !important;
+      align-items: center !important;
+      gap: 8px !important;
+      width: 100% !important;
+    }
+    .daily-date-input-wrap {
+      flex: 1 1 auto !important;
+      width: auto !important;
+      box-sizing: border-box !important;
+      height: 38px !important;
+      padding: 0 10px !important;
+      min-width: 0 !important;
+    }
+    .daily-date-input-wrap input[type="date"] {
+      width: 100% !important;
+      min-width: 0 !important;
+      font-size: 13.5px !important;
+      height: 100% !important;
+    }
+    .daily-refresh-btn {
+      flex-shrink: 0 !important;
+      width: 38px !important;
+      height: 38px !important;
+      padding: 0 !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 14px !important;
+      border-radius: var(--radius-sm) !important;
+    }
+
+    /* Nhóm nút chọn nhanh ngày: Thanh vuốt ngang mượt mà */
+    .daily-quick-dates-bar {
+      display: flex !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      flex-wrap: nowrap !important;
+      gap: 6px !important;
+      width: 100% !important;
+      padding-bottom: 4px !important;
+      scrollbar-width: none !important;
+    }
+    .daily-quick-dates-bar::-webkit-scrollbar {
+      display: none !important;
+    }
+    .daily-quick-dates-bar button {
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+      font-size: 11.5px !important;
+      padding: 5px 12px !important;
+      border-radius: 16px !important;
+      height: 30px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+
+    /* 4. Dòng trạng thái "Ngày đang xem" & badge */
+    .daily-date-status-row {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 5px !important;
+      margin-bottom: 12px !important;
+    }
+    .daily-date-status-label {
+      font-size: 12.5px !important;
+      line-height: 1.35 !important;
+    }
+    .daily-date-status-badge {
+      font-size: 10.5px !important;
+      padding: 2px 6px !important;
+      align-self: flex-start !important;
+    }
+
+    /* 5. KHUNG 4 THẺ KPI: 2 CỘT x 2 HÀNG CÂN ĐỐI (KHÔNG BỊ 3-1 HAY ÉP HẸP) */
+    .aff-daily-kpi-grid,
+    .read-daily-kpi-grid {
+      display: grid !important;
+      grid-template-columns: repeat(2, 1fr) !important;
+      gap: 8px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+      margin-bottom: 16px !important;
+    }
+    .aff-daily-kpi-card,
+    .read-daily-kpi-card {
+      border: none !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04) !important;
+      padding: 10px 6px !important;
+      border-radius: var(--radius-sm) !important;
+      box-sizing: border-box !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      text-align: center !important;
+      min-width: 0 !important;
+    }
+    .daily-kpi-title {
+      font-size: 11px !important;
+      font-weight: 700 !important;
+      line-height: 1.25 !important;
+      margin-bottom: 3px !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 4px !important;
+      text-align: center !important;
+      word-break: break-word !important;
+    }
+    .daily-kpi-number {
+      font-size: 21px !important;
+      font-weight: 800 !important;
+      line-height: 1.2 !important;
+      margin: 2px 0 3px 0 !important;
+      text-align: center !important;
+      display: block !important;
+    }
+    .daily-kpi-sub {
+      font-size: 10px !important;
+      line-height: 1.25 !important;
+      text-align: center !important;
+      word-break: break-word !important;
+    }
+
+    /* 6. Subtabs điều hướng (Từng Truyện / Từng Chương / Lịch Sử) */
+    .read-daily-subtabs-toolbar {
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 10px !important;
+      border-bottom: 1.5px solid var(--border-color) !important;
+      padding-bottom: 8px !important;
+    }
+    .read-daily-subtabs-group {
+      display: flex !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      flex-wrap: nowrap !important;
+      gap: 6px !important;
+      width: 100% !important;
+      padding-bottom: 4px !important;
+      scrollbar-width: none !important;
+    }
+    .read-daily-subtabs-group::-webkit-scrollbar {
+      display: none !important;
+    }
+    .read-daily-subtabs-group .btn-subtab-reading {
+      flex-shrink: 0 !important;
+      white-space: nowrap !important;
+      font-size: 11px !important;
+      padding: 6px 10px !important;
+      border-radius: var(--radius-sm) !important;
+    }
+
+    /* Bộ lọc truyện & ô tìm kiếm */
+    .read-daily-filter-search-wrap {
+      width: 100% !important;
+      flex-direction: column !important;
+      gap: 8px !important;
+    }
+    .read-daily-filter-search-wrap select,
+    .read-daily-filter-search-wrap > div {
+      width: 100% !important;
+      max-width: 100% !important;
+    }
+    .read-daily-filter-search-wrap input {
+      width: 100% !important;
+      box-sizing: border-box !important;
+      font-size: 12.5px !important;
+      height: 36px !important;
+    }
+
+    /* 7. Bảng dữ liệu: Đảm bảo vuốt ngang mượt mà, không vỡ layout */
+    .aff-daily-card .table-responsive,
+    .read-daily-card .table-responsive {
+      max-width: 100% !important;
+      overflow-x: auto !important;
+      -webkit-overflow-scrolling: touch !important;
+      box-sizing: border-box !important;
+      border-radius: var(--radius-sm) !important;
+    }
+    .aff-daily-card .data-table,
+    .read-daily-card .data-table {
+      font-size: 12px !important;
+      min-width: 580px !important;
+    }
+    .aff-daily-card .data-table th,
+    .aff-daily-card .data-table td,
+    .read-daily-card .data-table th,
+    .read-daily-card .data-table td {
+      padding: 6px 8px !important;
+      white-space: nowrap !important;
+    }
+
+    /* 8. Bảng tích lũy toàn thời gian dưới đáy affiliate */
+    .aff-alltime-strip {
+      flex-direction: column !important;
+      align-items: flex-start !important;
+      gap: 8px !important;
+    }
+  }
+
   /* =========================================================================
      FIX MOBILE RESPONSIVE CHO QUẢN LÝ AUDIO, KHÁCH ĐỌC & DUNG LƯỢNG (HÌNH 4)
      ========================================================================= */
@@ -207,6 +846,80 @@ get_header();
       overflow-x: auto !important;
       -webkit-overflow-scrolling: touch !important;
     }
+
+    /* =========================================================================
+       FIX MOBILE RESPONSIVE CHO QUẢN LÝ AUDIO, KHÁCH ĐỌC & DUNG LƯỢNG (HÌNH 1 & HÌNH 4)
+       ========================================================================= */
+    #admTabAudio,
+    #admTabAudio .adm-subview-panel,
+    #admTabAudio .db-table-scroll-wrapper,
+    #admTabAudio .db-table-container,
+    #admTabAudio .table-responsive,
+    #admTabVisitors,
+    #admTabVisitors .adm-subview-panel,
+    #admTabVisitors .db-table-scroll-wrapper,
+    #admTabVisitors .db-table-container,
+    #admTabVisitors .table-responsive,
+    #admTabStorage,
+    #admTabStorage .adm-subview-panel,
+    #admTabStorage .db-table-scroll-wrapper,
+    #admTabStorage .db-table-container,
+    #admTabStorage .table-responsive {
+      max-width: 100% !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    #audioLogsPaginationWrap,
+    #visitorLogsPaginationWrap,
+    .admin-pagination-wrap {
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 12px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+      padding: 10px 4px !important;
+      margin-top: 14px !important;
+    }
+
+    #audioLogsPaginationInfo,
+    #visitorLogsPaginationInfo {
+      text-align: center !important;
+      width: 100% !important;
+      font-size: 12.5px !important;
+      line-height: 1.4 !important;
+    }
+
+    #audioLogsPaginationBtns,
+    #visitorLogsPaginationBtns {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      justify-content: center !important;
+      align-items: center !important;
+      gap: 5px !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      box-sizing: border-box !important;
+    }
+
+    #audioLogsPaginationBtns .btn,
+    #audioLogsPaginationBtns button,
+    #visitorLogsPaginationBtns .btn,
+    #visitorLogsPaginationBtns button {
+      padding: 4px 8px !important;
+      font-size: 11.5px !important;
+      min-width: 32px !important;
+      height: 30px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      box-sizing: border-box !important;
+      border-radius: 4px !important;
+      white-space: nowrap !important;
+      flex-shrink: 0 !important;
+    }
   }
 </style>
 <?php
@@ -274,6 +987,41 @@ $salary_rate             = (int) get_option('muop_salary_rate', 8);
 
 // Affiliate Recent Clicks
 $table_clicks = $wpdb->prefix . 'affiliate_clicks';
+$today_date_str = current_time('Y-m-d');
+
+// Thống kê Lượt Click Hôm Nay theo cả 3 link
+$today_clicks_row = $wpdb->get_row($wpdb->prepare(
+    "SELECT 
+        COUNT(*) as total_today,
+        SUM(CASE WHEN link_type = 'shopee_1' OR (link_type = 'shopee' AND (url != %s OR %s = '')) THEN 1 ELSE 0 END) as shopee_1_today,
+        SUM(CASE WHEN link_type = 'shopee_2' OR (link_type = 'shopee' AND url = %s AND %s != '') THEN 1 ELSE 0 END) as shopee_2_today,
+        SUM(CASE WHEN link_type = 'tiktok' THEN 1 ELSE 0 END) as tiktok_today
+    FROM {$wpdb->prefix}affiliate_clicks
+    WHERE DATE(created_at) = %s",
+    $current_shopee_url_2, $current_shopee_url_2, $current_shopee_url_2, $current_shopee_url_2, $today_date_str
+));
+$today_total_clicks    = (int) ($today_clicks_row->total_today ?? 0);
+$today_shopee_1_clicks = (int) ($today_clicks_row->shopee_1_today ?? 0);
+$today_shopee_2_clicks = (int) ($today_clicks_row->shopee_2_today ?? 0);
+$today_tiktok_clicks   = (int) ($today_clicks_row->tiktok_today ?? 0);
+
+// Thống kê Lượt Đọc Toàn Trang Hôm Nay
+$table_vlogs_admin = $wpdb->prefix . 'muop_visitor_read_logs';
+$today_reads_row = $wpdb->get_row($wpdb->prepare(
+    "SELECT 
+        COUNT(*) as total_reads,
+        SUM(CASE WHEN chapter_id > 0 THEN 1 ELSE 0 END) as chapter_reads,
+        SUM(CASE WHEN chapter_id = 0 THEN 1 ELSE 0 END) as intro_views,
+        COUNT(DISTINCT ip_address) as unique_readers,
+        COUNT(DISTINCT story_id) as total_stories
+    FROM $table_vlogs_admin
+    WHERE read_date = %s",
+    $today_date_str
+));
+$today_site_total_reads   = (int) ($today_reads_row->total_reads ?? 0);
+$today_site_chapter_reads = (int) ($today_reads_row->chapter_reads ?? 0);
+$today_site_intro_views   = (int) ($today_reads_row->intro_views ?? 0);
+$today_site_unique        = (int) ($today_reads_row->unique_readers ?? 0);
 $recent_clicks = $wpdb->get_results("SELECT * FROM $table_clicks ORDER BY id DESC LIMIT 20");
 
 // Pending Moderation Stories
@@ -433,6 +1181,19 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                     <span class="badge" id="badgeTodayAudios" style="font-size: 10px; padding: 2px 6px; margin-left: auto; background: #ecfeff; color: #0891b2; font-weight: 700;">Audio</span>
                 </button>
 
+                <!-- 1.2b Nhạc nền website -->
+                <button type="button" class="dash-tab-btn admin-nav-item" data-tab="admTabBgMusic" id="navItemBgMusic">
+                    <span class="nav-item-icon"><i class="fa-solid fa-music" style="color: #ec4899;"></i></span>
+                    <span class="nav-item-label">Nhạc nền web</span>
+                    <span class="badge" style="font-size: 10px; padding: 2px 6px; margin-left: auto; background: #fdf2f8; color: #db2777; font-weight: 700;">MP3</span>
+                </button>
+
+                <!-- 1.2d Chữ Chạy Trang Chủ (Chỉ Admin) -->
+                <button type="button" class="dash-tab-btn admin-nav-item" data-tab="admTabHomeMarquee" id="navItemHomeMarquee">
+                    <span class="nav-item-icon"><i class="fa-solid fa-scroll" style="color: #16a34a;"></i></span>
+                    <span class="nav-item-label">Chữ chạy trang chủ</span>
+                </button>
+
                 <!-- 1.3 Quản lý dung lượng hệ thống (Mới) -->
                 <button type="button" class="dash-tab-btn admin-nav-item" data-tab="admTabStorage" id="navItemStorage">
                     <span class="nav-item-icon"><i class="fa-solid fa-hard-drive" style="color: #0284c7;"></i></span>
@@ -554,7 +1315,7 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
 
                 <div class="admin-db-topbar-right">
                     <!-- Nút Thống Kê Người Đang Online Thời Gian Thực -->
-                    <button type="button" class="btn-top-live-online" id="btnOpenRealtimeOnlineModal" title="Bấm để xem danh sách khách đang truy cập web thời gian thực" style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 20px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #166534; cursor: pointer; transition: all 0.2s ease;">
+                    <button type="button" class="btn-top-live-online card-open-realtime-modal" id="btnOpenRealtimeOnlineModal" onclick="window.muopOpenRealtimeOnlineModal && window.muopOpenRealtimeOnlineModal();" title="Bấm để xem danh sách khách đang truy cập web thời gian thực" style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 20px; padding: 6px 14px; display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #166534; cursor: pointer; transition: all 0.2s ease;">
                         <span class="live-pulse-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block;"></span>
                         <span><strong id="topbarLiveOnlineCount" style="color: #15803d; font-size: 14px;">0</strong> online</span>
                     </button>
@@ -591,7 +1352,7 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                                     <i class="fa-solid fa-shield-halved"></i> Quản Trị Viên
                                 </div>
                             </div>
-                            <div class="admin-user-menu-item" onclick="$('#btnOpenRealtimeOnlineModal').click();" style="cursor: pointer; background: #f0fdf4; border: 1px solid #dcfce7; border-radius: 6px; margin: 4px 8px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between;">
+                            <div class="admin-user-menu-item card-open-realtime-modal" onclick="window.muopOpenRealtimeOnlineModal && window.muopOpenRealtimeOnlineModal();" style="cursor: pointer; background: #f0fdf4; border: 1px solid #dcfce7; border-radius: 6px; margin: 4px 8px; padding: 7px 10px; display: flex; align-items: center; justify-content: space-between;">
                                 <div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #166534;">
                                     <span class="live-pulse-dot" style="width: 7px; height: 7px; border-radius: 50%; background: #22c55e; display: inline-block;"></span>
                                     <span>Đang online:</span>
@@ -1170,7 +1931,7 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                     <div class="adm-subview-panel">
                         <!-- 1. COMPACT KPI COUNTER STRIP (CHUYỂN TỪ TRÊN XUỐNG ĐÂY THEO HÌNH 4) -->
                         <div class="admin-db-kpi-strip" style="margin-bottom: 24px;">
-                            <div class="db-kpi-chip" style="background: #f0fdf4; border-color: #86efac; cursor: pointer;" onclick="$('#btnOpenRealtimeOnlineModal').click();" title="Bấm để xem danh sách chi tiết khách online">
+                            <div class="db-kpi-chip card-open-realtime-modal" style="background: #f0fdf4; border-color: #86efac; cursor: pointer;" onclick="window.muopOpenRealtimeOnlineModal && window.muopOpenRealtimeOnlineModal();" title="Bấm để xem danh sách chi tiết khách online">
                                 <span class="db-kpi-icon" style="color: #16a34a;"><i class="fa-solid fa-users-viewfinder"></i></span>
                                 <span class="db-kpi-num" id="statAnalyticsLiveOnlineChip" style="color: #16a34a;">0</span>
                                 <span class="db-kpi-lbl" style="color: #166534;"><span class="live-pulse-dot" style="display:inline-block; width:6px; height:6px; border-radius:50%; background:#22c55e; margin-right:3px;"></span>Online</span>
@@ -1209,7 +1970,7 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
 
                         <!-- 2. PHÂN TÍCH TỔNG QUAN TĂNG TRƯỞNG & LƯỢT ĐỌC TOÀN TRANG -->
                         <div class="adm-stat-cards-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 24px;">
-                            <div style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 1.5px solid #86efac; border-radius: var(--radius-md); padding: 18px; box-shadow: var(--shadow-sm); cursor: pointer;" onclick="$('#btnOpenRealtimeOnlineModal').click();" title="Bấm xem danh sách khách online">
+                            <div id="statAnalyticsLiveOnlineCard" class="card-open-realtime-modal" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 1.5px solid #86efac; border-radius: var(--radius-md); padding: 18px; box-shadow: var(--shadow-sm); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;" onclick="window.muopOpenRealtimeOnlineModal && window.muopOpenRealtimeOnlineModal();" title="Bấm xem danh sách khách online">
                                 <div style="display: flex; align-items: center; justify-content: space-between;">
                                     <div style="font-size: 12px; color: #166534; font-weight: 700; display: flex; align-items: center; gap: 6px;">
                                         <span class="live-pulse-dot" style="width: 8px; height: 8px; border-radius: 50%; background: #22c55e; display: inline-block;"></span>
@@ -1218,9 +1979,9 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                                     <span class="badge" style="background: #16a34a; color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px;">Thời gian thực</span>
                                 </div>
                                 <div style="font-size: 26px; font-weight: 800; color: #15803d; margin-top: 6px;" id="statAnalyticsLiveOnline">0</div>
-                                <div style="font-size: 12px; color: #166534; margin-top: 4px; display: flex; justify-content: space-between;">
+                                <div style="font-size: 12px; color: #166534; margin-top: 4px; display: flex; justify-content: space-between; align-items: center;">
                                     <span>Khách: <strong id="statAnalyticsLiveGuests">0</strong> | TV: <strong id="statAnalyticsLiveMembers">0</strong></span>
-                                    <span style="text-decoration: underline;"><i class="fa-solid fa-arrow-up-right-from-square"></i> Xem</span>
+                                    <span class="btn-text-open-realtime" style="text-decoration: underline; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; cursor: pointer;" onclick="event.stopPropagation(); window.muopOpenRealtimeOnlineModal && window.muopOpenRealtimeOnlineModal();"><i class="fa-solid fa-arrow-up-right-from-square"></i> Xem</span>
                                 </div>
                             </div>
                             <div style="background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; box-shadow: var(--shadow-sm);">
@@ -1242,6 +2003,281 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                                 <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; margin-bottom: 6px;">Bình Quân Lượt Xem / Truyện</div>
                                 <div style="font-size: 24px; font-weight: 800; color: #f59e0b;"><?php echo $total_stories > 0 ? number_format(round($total_views_all / $total_stories)) : 0; ?></div>
                                 <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Hiệu suất lưu lượng truyện</div>
+                            </div>
+                        </div>
+
+                                                <!-- =========================================================================
+                             THỐNG KÊ SỐ LƯỢNG ĐỌC THEO NGÀY (HÌNH 2: TOÀN TRANG, TỪNG TRUYỆN, TỪNG CHƯƠNG & LỊCH SỬ)
+                             ========================================================================= -->
+                        <div class="adm-card read-daily-card" style="background: #ffffff; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-sm); margin-bottom: 24px;">
+                            <!-- Header & Filter Bar -->
+                            <div class="daily-filter-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid var(--border-light);">
+                                <div>
+                                    <h3 class="daily-section-title" style="margin: 0; font-size: 16px; font-weight: 700; color: var(--primary-green); display: flex; align-items: center; gap: 8px;">
+                                        <i class="fa-solid fa-chart-line"></i> Thống Kê Số Lượng Đọc Theo Ngày
+                                    </h3>
+                                    <p class="daily-section-desc" style="margin: 4px 0 0; font-size: 12.5px; color: var(--text-muted);">
+                                        Theo dõi chi tiết số lượt đọc hôm nay và tra cứu lại lịch sử các ngày trước đó của toàn trang, từng bộ truyện và từng chương.
+                                    </p>
+                                </div>
+                                <div class="daily-filter-controls-wrap" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                                    <div class="daily-filter-top-row" style="display: flex; align-items: center; gap: 8px;">
+                                        <div class="daily-date-input-wrap" style="display: flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid var(--border-color); padding: 4px 10px; border-radius: var(--radius-sm);">
+                                            <i class="fa-regular fa-calendar" style="color: var(--primary-green); font-size: 13px;"></i>
+                                            <input type="date" id="inputAnalyticsReadDate" class="form-input" value="<?php echo $today_date_str; ?>" style="border: none; background: transparent; padding: 2px 4px; font-size: 13px; font-weight: 600; color: var(--text-color); outline: none;" />
+                                        </div>
+                                        <button type="button" class="btn btn-primary btn-sm daily-refresh-btn" id="btnRefreshDailyReading" title="Làm mới dữ liệu" style="height: 34px; padding: 0 12px;">
+                                            <i class="fa-solid fa-rotate"></i>
+                                        </button>
+                                    </div>
+                                    <div class="btn-group daily-quick-dates-bar" style="display: flex; gap: 4px;">
+                                        <button type="button" class="btn btn-outline btn-sm btn-read-quick-date active" data-date="today">Hôm nay</button>
+                                        <button type="button" class="btn btn-outline btn-sm btn-read-quick-date" data-date="yesterday">Hôm qua</button>
+                                        <button type="button" class="btn btn-outline btn-sm btn-read-quick-date" data-date="day_before">Hôm kia</button>
+                                        <button type="button" class="btn btn-outline btn-sm btn-read-quick-date" data-date="7_days">7 ngày qua</button>
+                                        <button type="button" class="btn btn-outline btn-sm btn-read-quick-date" data-date="30_days">30 ngày qua</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 4 Thẻ KPI: Toàn Trang Trong Ngày -->
+                            <div style="margin-bottom: 20px;">
+                                <div class="daily-date-status-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                    <div class="daily-date-status-label" style="font-size: 13.5px; font-weight: 700; color: var(--text-color); display: flex; align-items: center; gap: 6px;">
+                                        <i class="fa-solid fa-globe" style="color: #0284c7;"></i> Lượt Đọc Toàn Trang: <span id="labelReadingDateCurrent" style="color: var(--primary-green); font-weight: 800;">Hôm nay (<?php echo date('d/m/Y'); ?>)</span>
+                                    </div>
+                                    <span id="badgeReadingTotalStories" class="badge daily-date-status-badge" style="background: #e0f2fe; color: #0369a1; font-size: 11.5px; font-weight: 600; padding: 3px 8px; border-radius: 4px;">-- truyện có lượt đọc</span>
+                                </div>
+
+                                <div class="adm-stat-cards-grid read-daily-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;">
+                                    <!-- Tổng Lượt Đọc Toàn Trang Trong Ngày -->
+                                    <div class="read-daily-kpi-card" style="background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1.5px solid #93c5fd; border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-sm);">
+                                        <div class="daily-kpi-title" style="font-size: 12px; color: #1e40af; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+                                            <i class="fa-solid fa-book-open-reader"></i> Tổng Lượt Đọc Toàn Trang
+                                        </div>
+                                        <div class="daily-kpi-number" style="font-size: 26px; font-weight: 800; color: #1d4ed8; margin-top: 6px;" id="statDailySiteTotalReads"><?php echo number_format($today_site_total_reads); ?></div>
+                                        <div class="daily-kpi-sub" style="font-size: 11.5px; color: #3b82f6; margin-top: 4px;">Tất cả lượt đọc trong ngày</div>
+                                    </div>
+
+                                    <!-- Lượt Đọc Chương Thực Tế -->
+                                    <div class="read-daily-kpi-card" style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-sm);">
+                                        <div class="daily-kpi-title" style="font-size: 12px; color: #166534; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+                                            <i class="fa-solid fa-file-lines"></i> Lượt Đọc Chương Thực Tế
+                                        </div>
+                                        <div class="daily-kpi-number" style="font-size: 24px; font-weight: 800; color: #15803d; margin-top: 6px;" id="statDailySiteChapterReads"><?php echo number_format($today_site_chapter_reads); ?></div>
+                                        <div class="daily-kpi-sub" style="font-size: 11.5px; color: #16a34a; margin-top: 4px;">Độc giả đọc nội dung chương</div>
+                                    </div>
+
+                                    <!-- Lượt Xem Giới Thiệu Truyện -->
+                                    <div class="read-daily-kpi-card" style="background: #fffbeb; border: 1.5px solid #fde68a; border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-sm);">
+                                        <div class="daily-kpi-title" style="font-size: 12px; color: #92400e; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+                                            <i class="fa-solid fa-eye"></i> Xem Trang Giới Thiệu
+                                        </div>
+                                        <div class="daily-kpi-number" style="font-size: 24px; font-weight: 800; color: #b45309; margin-top: 6px;" id="statDailySiteIntroViews"><?php echo number_format($today_site_intro_views); ?></div>
+                                        <div class="daily-kpi-sub" style="font-size: 11.5px; color: #d97706; margin-top: 4px;">Khám phá bìa & mô tả truyện</div>
+                                    </div>
+
+                                    <!-- Độc Giả Độc Lập -->
+                                    <div class="read-daily-kpi-card" style="background: #faf5ff; border: 1.5px solid #d8b4fe; border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-sm);">
+                                        <div class="daily-kpi-title" style="font-size: 12px; color: #6b21a8; font-weight: 700; display: flex; align-items: center; gap: 6px;">
+                                            <i class="fa-solid fa-users"></i> Độc Giả Độc Lập
+                                        </div>
+                                        <div class="daily-kpi-number" style="font-size: 24px; font-weight: 800; color: #7e22ce; margin-top: 6px;" id="statDailySiteUniqueReaders"><?php echo number_format($today_site_unique); ?></div>
+                                        <div class="daily-kpi-sub" style="font-size: 11.5px; color: #a855f7; margin-top: 4px;">Theo IP / Tài khoản duy nhất</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Thanh điều hướng phụ: 1. Từng Truyện | 2. Từng Chương | 3. Lịch Sử Các Ngày Trước Đó -->
+                            <div class="read-daily-subtabs-toolbar" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; border-bottom: 2px solid var(--border-color); padding-bottom: 8px;">
+                                <div class="read-daily-subtabs-group" style="display: flex; gap: 8px;">
+                                    <button type="button" class="btn btn-sm btn-subtab-reading active" data-subtab="by-story" style="font-weight: 700; padding: 6px 14px; border-radius: var(--radius-sm); border: 1px solid #86efac; background: #f0fdf4; color: #166534;">
+                                        <i class="fa-solid fa-book"></i> Thống Kê Từng Truyện (<span id="countSubTabStories">0</span>)
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-subtab-reading" data-subtab="by-chapter" style="font-weight: 700; padding: 6px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: #ffffff; color: var(--text-color);">
+                                        <i class="fa-solid fa-list-ol"></i> Thống Kê Từng Chương (<span id="countSubTabChapters">0</span>)
+                                    </button>
+                                    <button type="button" class="btn btn-sm btn-subtab-reading" data-subtab="by-history" style="font-weight: 700; padding: 6px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border-color); background: #ffffff; color: var(--text-color);">
+                                        <i class="fa-solid fa-calendar-days"></i> Lịch Sử Các Ngày Trước Đó
+                                    </button>
+                                </div>
+
+                                <!-- Bộ lọc theo truyện & Ô Tìm Kiếm -->
+                                <div class="read-daily-filter-search-wrap" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                    <!-- Hidden native select for full backward compatibility with any form/AJAX handlers -->
+                                    <select id="selectReadingStoryFilter" style="display: none;">
+                                        <option value="0">Tất cả truyện</option>
+                                        <?php foreach ($all_published_stories as $st_opt) : ?>
+                                            <option value="<?php echo $st_opt->ID; ?>"><?php echo esc_html($st_opt->post_title); ?></option>
+                                        <?php endforeach; ?>
+                                    </select>
+
+                                    <!-- CUSTOM STORY SELECTOR COMPONENT (ĐẸP, CÓ HÌNH BÌA, TÌM KIẾM NHANH) -->
+                                    <div class="custom-story-select-container" id="customReadingStorySelect">
+                                        <!-- Trigger button -->
+                                        <button type="button" class="custom-story-select-trigger" id="btnStorySelectTrigger" title="Lọc xem thống kê theo bộ truyện">
+                                            <span class="story-trigger-icon" id="storyTriggerIcon"><i class="fa-solid fa-book-bookmark"></i></span>
+                                            <span class="story-trigger-text" id="storySelectTriggerText">Tất cả truyện (<?php echo count($all_published_stories); ?>)</span>
+                                            <span class="story-trigger-clear" id="btnStorySelectClear" title="Bỏ lọc, xem tất cả" style="display: none;">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </span>
+                                            <span class="story-trigger-arrow"><i class="fa-solid fa-chevron-down"></i></span>
+                                        </button>
+
+                                        <!-- Dropdown Menu -->
+                                        <div class="custom-story-select-dropdown" id="storySelectDropdown">
+                                            <!-- Search Inside Dropdown -->
+                                            <div class="story-dropdown-search-wrap">
+                                                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                                                <input type="text" id="inputFilterStoryOptions" class="story-dropdown-search-input" placeholder="Gõ tên truyện hoặc dịch giả..." autocomplete="off" />
+                                                <button type="button" class="story-dropdown-search-clear" id="btnClearStorySearch" style="display: none;" title="Xóa ô tìm kiếm">
+                                                    <i class="fa-solid fa-circle-xmark"></i>
+                                                </button>
+                                            </div>
+
+                                            <!-- Options List -->
+                                            <div class="story-dropdown-list" id="storyDropdownList">
+                                                <!-- Option 0: Tất cả truyện -->
+                                                <div class="story-dropdown-item active" data-story-id="0" data-story-title="Tất cả truyện (<?php echo count($all_published_stories); ?>)" data-search-text="tất cả truyện all toan bo">
+                                                    <div class="story-item-icon-box all-stories">
+                                                        <i class="fa-solid fa-layer-group"></i>
+                                                    </div>
+                                                    <div class="story-item-content">
+                                                        <div class="story-item-title">Tất cả truyện</div>
+                                                        <div class="story-item-sub">Thống kê toàn bộ <?php echo count($all_published_stories); ?> bộ truyện trên website</div>
+                                                    </div>
+                                                    <div class="story-item-check"><i class="fa-solid fa-check"></i></div>
+                                                </div>
+
+                                                <!-- Story Options -->
+                                                <?php foreach ($all_published_stories as $st_opt) : 
+                                                    $st_thumb = get_the_post_thumbnail_url($st_opt->ID, 'thumbnail');
+                                                    $st_author = get_the_author_meta('display_name', $st_opt->post_author) ?: 'Hệ thống';
+                                                    $st_clean_title = esc_html($st_opt->post_title);
+                                                    $search_keywords = mb_strtolower($st_opt->post_title . ' ' . $st_author . ' ' . $st_opt->ID, 'UTF-8');
+                                                ?>
+                                                    <div class="story-dropdown-item" 
+                                                         data-story-id="<?php echo $st_opt->ID; ?>" 
+                                                         data-story-title="<?php echo esc_attr($st_opt->post_title); ?>"
+                                                         data-story-thumb="<?php echo esc_url($st_thumb); ?>"
+                                                         data-search-text="<?php echo esc_attr($search_keywords); ?>">
+                                                        <div class="story-item-icon-box">
+                                                            <?php if ($st_thumb) : ?>
+                                                                <img src="<?php echo esc_url($st_thumb); ?>" alt="" class="story-item-thumb" />
+                                                            <?php else : ?>
+                                                                <i class="fa-solid fa-book-open"></i>
+                                                            <?php endif; ?>
+                                                        </div>
+                                                        <div class="story-item-content">
+                                                            <div class="story-item-title"><?php echo $st_clean_title; ?></div>
+                                                            <div class="story-item-sub">
+                                                                <span><i class="fa-solid fa-feather-pointed"></i> <?php echo esc_html($st_author); ?></span>
+                                                                <span class="story-id-tag">#<?php echo $st_opt->ID; ?></span>
+                                                            </div>
+                                                        </div>
+                                                        <div class="story-item-check"><i class="fa-solid fa-check"></i></div>
+                                                    </div>
+                                                <?php endforeach; ?>
+
+                                                <!-- Empty State for Search -->
+                                                <div class="story-dropdown-empty" id="storyDropdownEmpty" style="display: none;">
+                                                    <i class="fa-solid fa-book-skull"></i>
+                                                    <span>Không tìm thấy bộ truyện nào phù hợp</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Dropdown Footer -->
+                                            <div class="story-dropdown-footer">
+                                                <span>Tổng cộng: <strong><?php echo count($all_published_stories); ?></strong> bộ truyện</span>
+                                                <span class="footer-hint"><i class="fa-solid fa-arrow-pointer"></i> Nhấp để chọn</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Ô Tìm Kiếm theo từ khóa trong bảng -->
+                                    <div class="reading-table-search-box" style="position: relative; width: 200px;">
+                                        <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--text-muted);"></i>
+                                        <input type="text" id="inputDailyReadingSearch" class="form-input" placeholder="Tìm truyện, chương..." style="height: 36px; padding-left: 28px; font-size: 12.5px; border-radius: 8px;" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 1. BẢNG THỐNG KÊ TỪNG TRUYỆN TRONG NGÀY -->
+                            <div id="panelReadingByStory" class="reading-subtab-panel">
+                                <div class="table-responsive db-table-container">
+                                    <table class="data-table db-data-table" style="font-size: 13px;">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 50px; text-align: center;">STT</th>
+                                                <th style="min-width: 260px;">Tên Bộ Truyện</th>
+                                                <th style="width: 140px;">Dịch Giả</th>
+                                                <th style="width: 120px; text-align: center; color: #1d4ed8;">Tổng Lượt Đọc</th>
+                                                <th style="width: 110px; text-align: center; color: #15803d;">Đọc Chương</th>
+                                                <th style="width: 110px; text-align: center; color: #b45309;">Xem Giới Thiệu</th>
+                                                <th style="width: 110px; text-align: center; color: #7e22ce;">Độc Giả</th>
+                                                <th style="width: 120px; text-align: center;">Tỷ Lệ % Toàn Trang</th>
+                                                <th style="width: 130px; text-align: center;">Thao Tác</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dailyReadingStoriesBody">
+                                            <!-- Rendered by AJAX -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div id="dailyReadingStoriesEmpty" style="display: none; text-align: center; padding: 35px 20px; color: var(--text-muted);">
+                                    <i class="fa-solid fa-book-open" style="font-size: 28px; margin-bottom: 8px; display: block; opacity: 0.5;"></i>
+                                    Không có lượt đọc truyện nào trong ngày được chọn.
+                                </div>
+                            </div>
+
+                            <!-- 2. BẢNG THỐNG KÊ TỪNG CHƯƠNG TRONG NGÀY -->
+                            <div id="panelReadingByChapter" class="reading-subtab-panel" style="display: none;">
+                                <div class="table-responsive db-table-container">
+                                    <table class="data-table db-data-table" style="font-size: 13px;">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 50px; text-align: center;">STT</th>
+                                                <th style="min-width: 220px;">Bộ Truyện</th>
+                                                <th style="min-width: 200px;">Chương Đọc</th>
+                                                <th style="width: 130px; text-align: center; color: #15803d;">Lượt Đọc Trong Ngày</th>
+                                                <th style="width: 120px; text-align: center; color: #7e22ce;">Độc Giả Độc Lập</th>
+                                                <th style="width: 110px; text-align: center;">Tỷ Lệ %</th>
+                                                <th style="width: 130px; text-align: center;">Lần Đọc Gần Nhất</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dailyReadingChaptersBody">
+                                            <!-- Rendered by AJAX -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div id="dailyReadingChaptersEmpty" style="display: none; text-align: center; padding: 35px 20px; color: var(--text-muted);">
+                                    <i class="fa-solid fa-file-lines" style="font-size: 28px; margin-bottom: 8px; display: block; opacity: 0.5;"></i>
+                                    Không có lượt đọc chương nào trong ngày được chọn.
+                                </div>
+                            </div>
+
+                            <!-- 3. BẢNG LỊCH SỬ CÁC NGÀY TRƯỚC ĐÓ -->
+                            <div id="panelReadingByHistory" class="reading-subtab-panel" style="display: none;">
+                                <div class="table-responsive db-table-container">
+                                    <table class="data-table db-data-table" style="font-size: 13px;">
+                                        <thead>
+                                            <tr>
+                                                <th style="min-width: 130px;">Ngày</th>
+                                                <th style="width: 110px;">Thứ</th>
+                                                <th style="width: 130px; text-align: center; color: #1d4ed8; font-weight: 700;">Tổng Lượt Đọc Toàn Trang</th>
+                                                <th style="width: 120px; text-align: center; color: #15803d;">Đọc Chương</th>
+                                                <th style="width: 120px; text-align: center; color: #b45309;">Xem Giới Thiệu</th>
+                                                <th style="width: 120px; text-align: center; color: #7e22ce;">Độc Giả Độc Lập</th>
+                                                <th style="width: 110px; text-align: center;">Số Truyện Đọc</th>
+                                                <th style="width: 120px; text-align: center;">Lần Đọc Cuối</th>
+                                                <th style="width: 120px; text-align: center;">Hành Động</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dailyReadingHistoryBody">
+                                            <!-- Rendered by AJAX -->
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
 
@@ -1436,15 +2472,15 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                                 <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;">Tài khoản độc giả & dịch giả</div>
                             </div>
 
-                            <div style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: var(--radius-md); padding: 18px; box-shadow: var(--shadow-sm); cursor: pointer;" onclick="$('#btnOpenRealtimeOnlineModal').click();" title="Bấm xem chi tiết danh sách">
+                            <div class="card-open-realtime-modal" style="background: #f0fdf4; border: 1.5px solid #86efac; border-radius: var(--radius-md); padding: 18px; box-shadow: var(--shadow-sm); cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease;" onclick="window.muopOpenRealtimeOnlineModal && window.muopOpenRealtimeOnlineModal();" title="Bấm xem chi tiết danh sách">
                                 <div style="display: flex; align-items: center; justify-content: space-between;">
                                     <span style="font-size: 12px; color: #166534; font-weight: 700;">Đang Online (Trực Tiếp)</span>
                                     <span style="width: 32px; height: 32px; border-radius: 8px; background: #dcfce7; color: #16a34a; display: flex; align-items: center; justify-content: center; font-size: 14px;"><i class="fa-solid fa-signal"></i></span>
                                 </div>
                                 <div style="font-size: 26px; font-weight: 800; color: #15803d; margin-top: 6px;" id="statVisitorLiveOnline">0</div>
-                                <div style="font-size: 12px; color: #166534; margin-top: 4px; display: flex; justify-content: space-between;">
+                                <div style="font-size: 12px; color: #166534; margin-top: 4px; display: flex; justify-content: space-between; align-items: center;">
                                     <span>Khách: <strong id="statVisitorLiveGuests">0</strong> | TV: <strong id="statVisitorLiveMembers">0</strong></span>
-                                    <span style="text-decoration: underline;"><i class="fa-solid fa-eye"></i> Xem</span>
+                                    <span class="btn-text-open-realtime" style="text-decoration: underline; font-weight: 700; cursor: pointer;" onclick="event.stopPropagation(); window.muopOpenRealtimeOnlineModal && window.muopOpenRealtimeOnlineModal();"><i class="fa-solid fa-eye"></i> Xem</span>
                                 </div>
                             </div>
                         </div>
@@ -2789,30 +3825,137 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                             </form>
                         </div>
 
-                        <!-- Báo cáo tổng click -->
-                        <div style="background: var(--bg-card); padding: 20px; border-radius: var(--radius-md); border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);">
-                            <h3 style="font-size: 15px; font-weight: 700; color: var(--primary-green); margin-bottom: 14px;">
-                                <i class="fa-solid fa-chart-pie"></i> Tổng Số Lượt Click Vào Link
-                            </h3>
-
-                            <div style="display: flex; gap: 14px; margin-bottom: 16px;">
-                                <div style="flex: 1; background: #FFF3E0; border: 1px solid #FFE082; padding: 14px; border-radius: var(--radius-md); text-align: center;">
-                                    <i class="fa-solid fa-bag-shopping" style="font-size: 24px; color: #EE4D2D; margin-bottom: 6px;"></i>
-                                    <div style="font-size: 22px; font-weight: 800; color: #D84315;"><?php echo number_format($shopee_clicks); ?></div>
-                                    <span style="font-size: 12px; color: #E65100; font-weight: 600;">Click Shopee</span>
+                        <!-- BÁO CÁO THỐNG KÊ LƯỢT CLICK THEO NGÀY (HÌNH 1: TỔNG CLICK HÔM NAY, CHI TIẾT CẢ 3 LINK & CÁC NGÀY TRƯỚC ĐÓ) -->
+                        <div class="adm-card aff-daily-card" style="background: var(--bg-card); padding: 22px; border-radius: var(--radius-md); border: 1.5px solid var(--border-color); box-shadow: var(--shadow-sm);">
+                            <!-- Header & Bộ Chọn Ngày -->
+                            <div class="daily-filter-header" style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px solid var(--border-light);">
+                                <div>
+                                    <h3 class="daily-section-title" style="font-size: 16px; font-weight: 700; color: var(--primary-green); margin: 0; display: flex; align-items: center; gap: 8px;">
+                                        <i class="fa-solid fa-chart-pie"></i> Thống Kê Lượt Click Vào Link Theo Ngày
+                                    </h3>
+                                    <p class="daily-section-desc" style="font-size: 12.5px; color: var(--text-muted); margin: 4px 0 0;">
+                                        Theo dõi tổng số lượt nhấp hôm nay, chi tiết cả 3 link tiếp thị (Shopee 1, Shopee 2, TikTok) và xem lại các ngày trước đó.
+                                    </p>
                                 </div>
-
-                                <div style="flex: 1; background: #EDE7F6; border: 1px solid #D1C4E9; padding: 14px; border-radius: var(--radius-md); text-align: center;">
-                                    <i class="fa-brands fa-tiktok" style="font-size: 24px; color: #212121; margin-bottom: 6px;"></i>
-                                    <div style="font-size: 22px; font-weight: 800; color: #4A148C;"><?php echo number_format($tiktok_clicks); ?></div>
-                                    <span style="font-size: 12px; color: #4A148C; font-weight: 600;">Click TikTok</span>
+                                <div class="daily-filter-controls-wrap" style="display: flex; align-items: center; flex-wrap: wrap; gap: 8px;">
+                                    <div class="daily-filter-top-row" style="display: flex; align-items: center; gap: 8px;">
+                                        <div class="daily-date-input-wrap" style="display: flex; align-items: center; gap: 6px; background: #f8fafc; border: 1px solid var(--border-color); padding: 4px 10px; border-radius: var(--radius-sm);">
+                                            <i class="fa-regular fa-calendar" style="color: var(--primary-green); font-size: 13px;"></i>
+                                            <input type="date" id="affiliateDailyDatePicker" class="form-input" value="<?php echo $today_date_str; ?>" style="border: none; background: transparent; padding: 2px 4px; font-size: 13px; font-weight: 600; color: var(--text-color); outline: none;" />
+                                        </div>
+                                        <button type="button" class="btn btn-primary btn-sm daily-refresh-btn" id="btnRefreshAffiliateDaily" title="Làm mới dữ liệu" style="height: 34px; padding: 0 12px;">
+                                            <i class="fa-solid fa-rotate"></i>
+                                        </button>
+                                    </div>
+                                    <div class="btn-group daily-quick-dates-bar" style="display: flex; gap: 4px;">
+                                        <button type="button" class="btn btn-outline btn-sm btn-aff-quick-date active" data-date="today">Hôm nay</button>
+                                        <button type="button" class="btn btn-outline btn-sm btn-aff-quick-date" data-date="yesterday">Hôm qua</button>
+                                        <button type="button" class="btn btn-outline btn-sm btn-aff-quick-date" data-date="day_before">Hôm kia</button>
+                                        <button type="button" class="btn btn-outline btn-sm btn-aff-quick-date" data-date="7_days">7 ngày qua</button>
+                                        <button type="button" class="btn btn-outline btn-sm btn-aff-quick-date" data-date="30_days">30 ngày qua</button>
+                                        <button type="button" class="btn btn-outline btn-sm btn-aff-quick-date" data-date="all">Tất cả</button>
+                                    </div>
                                 </div>
                             </div>
 
-                            <p style="font-size: 12px; color: var(--text-muted); line-height: 1.5; margin: 0;">
-                                <i class="fa-solid fa-circle-info"></i> Hệ thống tự động ghi nhận lượt click, thiết bị và chương truyện khi độc giả tương tác mở khóa.
-                            </p>
+                            <!-- Nhãn ngày đang xem -->
+                            <div class="daily-date-status-row" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;">
+                                <div class="daily-date-status-label" style="font-size: 13.5px; font-weight: 700; color: var(--text-color);">
+                                    <i class="fa-solid fa-calendar-check" style="color: var(--primary-green);"></i> Ngày Đang Xem: <span id="affDailySelectedDateLabel" style="color: var(--primary-green); font-weight: 800;">Hôm nay (<?php echo date('d/m/Y'); ?>)</span>
+                                </div>
+                                <span class="badge daily-date-status-badge" style="background: #f1f5f9; color: var(--text-muted); font-size: 11px;">Thiết bị & IP được ghi nhận tự động</span>
+                            </div>
+
+                            <!-- 4 THẺ KPI: TỔNG CLICK + CHI TIẾT CẢ 3 LINK -->
+                            <div class="adm-stat-cards-grid aff-daily-kpi-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 20px;">
+                                <!-- 1. TỔNG SỐ LƯỢT NHẤP CÁC LINK -->
+                                <div class="aff-daily-kpi-card" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 1.5px solid #86efac; border-radius: var(--radius-md); padding: 16px; text-align: center; box-shadow: var(--shadow-sm);">
+                                    <div class="daily-kpi-title" style="display: flex; align-items: center; justify-content: center; gap: 6px; color: #166534; font-size: 12px; font-weight: 700; margin-bottom: 6px;">
+                                        <i class="fa-solid fa-arrow-pointer"></i> Tổng Lượt Click
+                                    </div>
+                                    <div class="daily-kpi-number" style="font-size: 28px; font-weight: 800; color: #15803d;" id="statAffDailyTotal"><?php echo number_format($today_total_clicks); ?></div>
+                                    <span class="daily-kpi-sub" style="font-size: 11.5px; color: #166534; font-weight: 600;">Tổng cộng cả 3 link</span>
+                                </div>
+
+                                <!-- 2. LINK SHOPEE 1 (MẶC ĐỊNH) -->
+                                <div class="aff-daily-kpi-card" style="background: #FFF3E0; border: 1.5px solid #FFE082; border-radius: var(--radius-md); padding: 16px; text-align: center; box-shadow: var(--shadow-sm);">
+                                    <div class="daily-kpi-title" style="display: flex; align-items: center; justify-content: center; gap: 6px; color: #D84315; font-size: 12px; font-weight: 700; margin-bottom: 6px;">
+                                        <i class="fa-solid fa-bag-shopping" style="color: #EE4D2D;"></i> Shopee 1 (Chính)
+                                    </div>
+                                    <div class="daily-kpi-number" style="font-size: 26px; font-weight: 800; color: #D84315;" id="statAffDailyShopee1"><?php echo number_format($today_shopee_1_clicks); ?></div>
+                                    <div class="daily-kpi-sub" style="font-size: 11.5px; color: #E65100; font-weight: 600; margin-top: 3px;">
+                                        <span id="statAffDailyShopee1Pct"><?php echo $today_total_clicks > 0 ? round(($today_shopee_1_clicks / $today_total_clicks) * 100, 1) : 0; ?>%</span> tổng lượt click
+                                    </div>
+                                </div>
+
+                                <!-- 3. LINK SHOPEE 2 (LUÂN PHIÊN / XEN KẼ) -->
+                                <div class="aff-daily-kpi-card" style="background: #FFF8E1; border: 1.5px solid #FFECB3; border-radius: var(--radius-md); padding: 16px; text-align: center; box-shadow: var(--shadow-sm);">
+                                    <div class="daily-kpi-title" style="display: flex; align-items: center; justify-content: center; gap: 6px; color: #E65100; font-size: 12px; font-weight: 700; margin-bottom: 6px;">
+                                        <i class="fa-solid fa-bag-shopping" style="color: #FF7043;"></i> Shopee 2 (Luân phiên)
+                                    </div>
+                                    <div class="daily-kpi-number" style="font-size: 26px; font-weight: 800; color: #E65100;" id="statAffDailyShopee2"><?php echo number_format($today_shopee_2_clicks); ?></div>
+                                    <div class="daily-kpi-sub" style="font-size: 11.5px; color: #EF6C00; font-weight: 600; margin-top: 3px;">
+                                        <span id="statAffDailyShopee2Pct"><?php echo $today_total_clicks > 0 ? round(($today_shopee_2_clicks / $today_total_clicks) * 100, 1) : 0; ?>%</span> tổng lượt click
+                                    </div>
+                                </div>
+
+                                <!-- 4. LINK TIKTOK SHOP -->
+                                <div class="aff-daily-kpi-card" style="background: #EDE7F6; border: 1.5px solid #D1C4E9; border-radius: var(--radius-md); padding: 16px; text-align: center; box-shadow: var(--shadow-sm);">
+                                    <div class="daily-kpi-title" style="display: flex; align-items: center; justify-content: center; gap: 6px; color: #4A148C; font-size: 12px; font-weight: 700; margin-bottom: 6px;">
+                                        <i class="fa-brands fa-tiktok" style="color: #212121;"></i> TikTok Shop
+                                    </div>
+                                    <div class="daily-kpi-number" style="font-size: 26px; font-weight: 800; color: #4A148C;" id="statAffDailyTikTok"><?php echo number_format($today_tiktok_clicks); ?></div>
+                                    <div class="daily-kpi-sub" style="font-size: 11.5px; color: #4A148C; font-weight: 600; margin-top: 3px;">
+                                        <span id="statAffDailyTikTokPct"><?php echo $today_total_clicks > 0 ? round(($today_tiktok_clicks / $today_total_clicks) * 100, 1) : 0; ?>%</span> tổng lượt click
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- BẢNG LỊCH SỬ THỐNG KÊ CÁC NGÀY TRƯỚC ĐÓ (CHI TIẾT CẢ 3 LINK) -->
+                            <div style="margin-top: 18px;">
+                                <div class="aff-daily-history-header" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 6px;">
+                                    <h4 style="font-size: 14px; font-weight: 700; color: var(--text-color); margin: 0; display: flex; align-items: center; gap: 8px;">
+                                        <i class="fa-solid fa-clock-rotate-left" style="color: #6366f1;"></i> Lịch Sử Lượt Click Các Ngày Trước Đó
+                                    </h4>
+                                    <span style="font-size: 11.5px; color: var(--text-muted);">Bấm "Xem ngày này" để lọc nhanh</span>
+                                </div>
+
+                                <div class="table-responsive db-table-container">
+                                    <table class="data-table db-data-table" style="font-size: 13px;">
+                                        <thead>
+                                            <tr>
+                                                <th style="min-width: 120px;">Ngày</th>
+                                                <th style="width: 100px;">Thứ</th>
+                                                <th style="width: 120px; text-align: center; color: #15803d; font-weight: 700;">Tổng Click</th>
+                                                <th style="width: 130px; text-align: center; color: #D84315;">Link Shopee 1</th>
+                                                <th style="width: 130px; text-align: center; color: #E65100;">Link Shopee 2</th>
+                                                <th style="width: 130px; text-align: center; color: #4A148C;">Link TikTok</th>
+                                                <th style="width: 110px; text-align: center;">Độc Giả (IP)</th>
+                                                <th style="width: 120px; text-align: center;">Click Gần Nhất</th>
+                                                <th style="width: 120px; text-align: center;">Hành Động</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="affiliateDailyHistoryBody">
+                                            <!-- Rendered by AJAX -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- TỔNG TÍCH LŨY TOÀN THỜI GIAN (GIỮ NGUYÊN ĐỂ ĐỐI CHIẾU) -->
+                            <div class="aff-alltime-strip" style="margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                                <div style="font-size: 12.5px; color: var(--text-muted);">
+                                    <i class="fa-solid fa-database"></i> <strong>Tích lũy toàn thời gian:</strong> 
+                                    Shopee: <strong style="color: #D84315;"><?php echo number_format($shopee_clicks); ?></strong> | 
+                                    TikTok: <strong style="color: #4A148C;"><?php echo number_format($tiktok_clicks); ?></strong> | 
+                                    Tổng: <strong style="color: var(--primary-green);"><?php echo number_format($shopee_clicks + $tiktok_clicks); ?></strong>
+                                </div>
+                                <p style="font-size: 11.5px; color: var(--text-muted); margin: 0;">
+                                    <i class="fa-solid fa-circle-info"></i> Hệ thống tự động ghi nhận lượt click, thiết bị và chương truyện khi độc giả tương tác mở khóa.
+                                </p>
+                            </div>
                         </div>
+
                     </div>
 
                     <!-- Tra Cứu & Thống Kê Chi Tiết Lượt Click Theo Bộ Truyện & Chương (Mới) -->
@@ -3307,15 +4450,21 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                         if (!empty($recent_all_comments)) :
                             foreach ($recent_all_comments as $cmt) :
                                 $cmt_p = get_post($cmt->comment_post_ID);
+                                $cmt_identity = function_exists('muop_get_comment_author_identity')
+                                    ? muop_get_comment_author_identity($cmt->user_id, $cmt->comment_post_ID, $cmt->comment_author)
+                                    : array('display_name' => $cmt->comment_author, 'initial' => strtoupper(substr($cmt->comment_author, 0, 1)), 'is_team' => false, 'role_badge' => '');
                         ?>
                             <li class="comment-item" id="admin-comment-<?php echo $cmt->comment_ID; ?>">
                                 <div class="comment-avatar">
-                                    <?php echo esc_html(strtoupper(substr($cmt->comment_author, 0, 1))); ?>
+                                    <?php echo esc_html($cmt_identity['initial']); ?>
                                 </div>
                                 <div class="comment-body">
                                     <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                                         <div>
-                                            <span class="comment-author-name"><?php echo esc_html($cmt->comment_author); ?></span>
+                                            <span class="comment-author-name"><?php echo esc_html($cmt_identity['display_name']); ?></span>
+                                            <?php if (!empty($cmt_identity['is_team']) && !empty($cmt_identity['role_badge'])) : ?>
+                                                <span class="comment-team-badge"><i class="fa-solid fa-feather-pointed"></i> <?php echo esc_html($cmt_identity['role_badge']); ?></span>
+                                            <?php endif; ?>
                                             <span class="comment-time"><?php echo esc_html(muop_time_ago(strtotime($cmt->comment_date))); ?></span>
                                             <span style="font-size: 12px; color: var(--text-muted); margin-left: 8px;">
                                                 trong bài: <strong><?php echo esc_html($cmt_p ? $cmt_p->post_title : ''); ?></strong>
@@ -3463,6 +4612,20 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                             <div id="broadcastStatusMsg" style="margin-top: 12px; font-size: 13px; display: none;"></div>
                         </form>
                     </div>
+                </section>
+
+                <!-- =================================================================
+                     TAB 8B: NHẠC NỀN WEBSITE (CHỈ ADMIN)
+                     ================================================================= -->
+                <section id="admTabBgMusic" class="dash-tab-pane">
+                    <?php if (function_exists('muop_render_admin_bg_music_panel')) { muop_render_admin_bg_music_panel(); } ?>
+                </section>
+
+                <!-- =================================================================
+                     TAB 8D: CHỮ CHẠY TRANG CHỦ (CHỈ ADMIN)
+                     ================================================================= -->
+                <section id="admTabHomeMarquee" class="dash-tab-pane">
+                    <?php if (function_exists('muop_render_admin_home_marquee_panel')) { muop_render_admin_home_marquee_panel(); } ?>
                 </section>
 
                 <!-- =================================================================
@@ -4446,6 +5609,8 @@ jQuery(document).ready(function($) {
         'admTabAnalytics': 'Thống kê & Phân tích lượt đọc',
         'admTabVisitorLogs': 'Quản lý khách đọc truyện',
         'admTabAudio': 'Quản lý audio',
+        'admTabBgMusic': 'Nhạc nền website',
+        'admTabHomeMarquee': 'Chữ chạy trang chủ',
         'admTabTeams': 'Quản lý team dịch',
         'admTabSplitter': 'Tách truyện tự động',
         'admTabVivuCrawler': 'Công cụ lấy crawl tự động',
@@ -5711,13 +6876,19 @@ jQuery(document).ready(function($) {
     $(this).addClass('active').css({ background: 'var(--primary-green)', color: '#fff' });
     const view = $(this).data('view');
     if (view === 'stories') {
+      $('#audioViewLogs').closest('.db-table-scroll-wrapper').hide();
       $('#audioViewLogs').hide();
       $('#audioLogsPaginationWrap').hide();
+      $('#audioViewStories').closest('.db-table-scroll-wrapper').show();
       $('#audioViewStories').show();
+      $('#audioViewStories').trigger('check-table-scroll');
     } else {
+      $('#audioViewStories').closest('.db-table-scroll-wrapper').hide();
       $('#audioViewStories').hide();
+      $('#audioViewLogs').closest('.db-table-scroll-wrapper').show();
       $('#audioViewLogs').show();
       $('#audioLogsPaginationWrap').show();
+      $('#audioViewLogs').trigger('check-table-scroll');
     }
   });
 
@@ -6059,12 +7230,28 @@ jQuery(document).ready(function($) {
     loadRealtimeOnlineVisitors(false);
   }, 20000);
 
-  // Bấm nút Topbar hoặc các thẻ KPI để mở Popup danh sách chi tiết
-  $(document).on('click', '#btnOpenRealtimeOnlineModal', function(e) {
-    e.preventDefault();
-    $('#modalRealtimeOnlineVisitors').css('display', 'flex');
+  // Hàm mở Modal Danh sách khách đang truy cập website thời gian thực (Hình 3)
+  window.muopOpenRealtimeOnlineModal = function() {
+    const $modal = $('#modalRealtimeOnlineVisitors');
+    $modal.css('display', 'flex').show();
+    $modal.find('.db-table-scroll-wrapper, .table-responsive, .db-table-container').show();
     $('#modalOnlineVisitorsTbody').html('<tr><td colspan="6" style="text-align: center; padding: 30px; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin" style="font-size: 20px; margin-bottom: 8px; display: block; color: #16a34a;"></i>Đang tải danh sách người online...</td></tr>');
-    loadRealtimeOnlineVisitors(true);
+    if (typeof loadRealtimeOnlineVisitors === 'function') {
+      loadRealtimeOnlineVisitors(true);
+    }
+    setTimeout(function() {
+      if (typeof initTableScrollControls === 'function') {
+        initTableScrollControls();
+      }
+      $modal.find('.db-table-container, .table-responsive').trigger('check-table-scroll');
+    }, 150);
+  };
+
+  // Bấm nút Topbar hoặc các thẻ KPI/thẻ số người xem thực tế để mở Popup danh sách chi tiết (Hình 2 -> Hình 3)
+  $(document).on('click', '#btnOpenRealtimeOnlineModal, #statAnalyticsLiveOnlineCard, .card-open-realtime-modal, .btn-text-open-realtime, #statAnalyticsLiveOnlineChip', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    window.muopOpenRealtimeOnlineModal();
   });
 
   // Đóng Popup Online
@@ -6922,12 +8109,15 @@ jQuery(document).ready(function($) {
         $container.wrap('<div class="db-table-scroll-wrapper" style="position: relative; width: 100%;"></div>');
         $wrapper = $container.closest('.db-table-scroll-wrapper');
       }
+      if ($container.attr('id') === 'audioViewStories' && !$('.btn-audio-view[data-view="stories"]').hasClass('active')) {
+        $wrapper.hide();
+      }
 
       // Tạo thanh điều khiển trên đầu bảng (Top Toolbar Controller)
       let $controller = $wrapper.find('> .db-table-scroll-controller');
       if (!$controller.length) {
         $controller = $(`
-          <div class="db-table-scroll-controller">
+          <div class="db-table-scroll-controller" style="display: none;">
             <div class="db-table-scroll-hint">
               <i class="fa-solid fa-arrows-left-right"></i>
               <span>Kéo bảng hoặc bấm nút để xem đủ các cột 👉</span>
@@ -6969,7 +8159,12 @@ jQuery(document).ready(function($) {
       const $btnRight = $controller.find('.btn-table-scroll-right');
 
       function updateNavBtns() {
-        if (!containerEl.offsetParent && containerEl.clientWidth === 0) return; // Tab đang ẩn
+        if ((!containerEl.offsetParent && containerEl.clientWidth === 0) || $container.is(':hidden') || $container.css('display') === 'none') {
+          $controller.hide();
+          $btnFloatLeft.removeClass('is-visible');
+          $btnFloatRight.removeClass('is-visible');
+          return; // Tab hoặc container đang ẩn
+        }
 
         const scrollLeft = containerEl.scrollLeft;
         const maxScroll = containerEl.scrollWidth - containerEl.clientWidth;
@@ -7870,7 +9065,548 @@ jQuery(document).ready(function($) {
     $('.db-table-container, .table-responsive').trigger('check-table-scroll');
   });
 
-  const originalSwitchAdminTab = switchAdminTab;
+  // =========================================================================
+  // HELPER: ESCAPE HTML AN TOÀN CHO CÁC BẢNG THỐNG KÊ (HÌNH 1 & HÌNH 2)
+  // =========================================================================
+  function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // =========================================================================
+  // JAVASCRIPT: THỐNG KÊ LƯỢT CLICK THEO NGÀY (HÌNH 1: CHI TIẾT 3 LINK & LỊCH SỬ)
+  // =========================================================================
+  let currentAffDailyDate = 'today';
+
+  function loadAffiliateDailyStats(date) {
+    date = date || currentAffDailyDate || 'today';
+    currentAffDailyDate = date;
+
+    const $body = $('#affiliateDailyHistoryBody');
+    $body.html('<tr><td colspan="9" style="text-align: center; padding: 25px; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin" style="margin-right: 6px; color: var(--primary-green);"></i>Đang tải dữ liệu thống kê click...</td></tr>');
+
+    $.ajax({
+      url: muopConfig.ajaxUrl,
+      type: 'POST',
+      data: {
+        action: 'muop_get_affiliate_daily_stats',
+        date: date,
+        nonce: muopConfig.nonce
+      },
+      success: function(res) {
+        if (!res || !res.success || !res.data) {
+          $body.html('<tr><td colspan="9" style="text-align: center; padding: 20px; color: #dc2626;"><i class="fa-solid fa-circle-exclamation"></i> Có lỗi khi tải dữ liệu! Vui lòng thử lại.</td></tr>');
+          return;
+        }
+
+        const d = res.data;
+        const sum = d.summary || {};
+        const history = d.history || [];
+
+        // 1. Cập nhật nhãn và 4 thẻ KPI
+        $('#affDailySelectedDateLabel').text(d.date_label || 'Hôm nay');
+        if (d.selected_date && d.date_type === 'single') {
+          $('#affiliateDailyDatePicker').val(d.selected_date);
+        }
+
+        $('#statAffDailyTotal').text(Number(sum.total_clicks || 0).toLocaleString());
+        $('#statAffDailyShopee1').text(Number(sum.shopee_1_clicks || 0).toLocaleString());
+        $('#statAffDailyShopee1Pct').text((sum.shopee_1_pct || 0) + '%');
+        $('#statAffDailyShopee2').text(Number(sum.shopee_2_clicks || 0).toLocaleString());
+        $('#statAffDailyShopee2Pct').text((sum.shopee_2_pct || 0) + '%');
+        $('#statAffDailyTikTok').text(Number(sum.tiktok_clicks || 0).toLocaleString());
+        $('#statAffDailyTikTokPct').text((sum.tiktok_pct || 0) + '%');
+
+        // 2. Render bảng lịch sử các ngày trước đó
+        if (!history.length) {
+          $body.html('<tr><td colspan="9" style="text-align: center; padding: 25px; color: var(--text-muted);"><i class="fa-solid fa-inbox"></i> Chưa có dữ liệu click nào được ghi nhận.</td></tr>');
+          return;
+        }
+
+        let rowsHtml = '';
+        history.forEach(function(item) {
+          const isSelected = (item.date === d.selected_date && d.date_type === 'single');
+          const rowBg = isSelected ? 'style="background: #f0fdf4; font-weight: 600;"' : '';
+          const tagBadge = item.day_tag === 'Hôm nay' 
+            ? '<span class="badge" style="background: #dcfce7; color: #15803d; font-size: 11px;">Hôm nay</span>'
+            : (item.day_tag === 'Hôm qua' 
+                ? '<span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 11px;">Hôm qua</span>'
+                : (item.day_tag === 'Hôm kia' 
+                    ? '<span class="badge" style="background: #f3e8ff; color: #7e22ce; font-size: 11px;">Hôm kia</span>'
+                    : '<span style="color: var(--text-muted); font-size: 12px;">' + escapeHtml(item.day_tag) + '</span>'));
+
+          rowsHtml += '<tr ' + rowBg + '>' +
+            '<td><strong style="color: var(--text-color);">' + escapeHtml(item.date_formatted) + '</strong></td>' +
+            '<td>' + tagBadge + '</td>' +
+            '<td style="text-align: center;"><span class="badge" style="background: #e0f2fe; color: #0284c7; font-size: 13px; font-weight: 800; padding: 4px 10px;">' + Number(item.total_clicks || 0).toLocaleString() + '</span></td>' +
+            '<td style="text-align: center;"><span style="color: #D84315; font-weight: 700;">' + Number(item.shopee_1 || 0).toLocaleString() + '</span></td>' +
+            '<td style="text-align: center;"><span style="color: #E65100; font-weight: 700;">' + Number(item.shopee_2 || 0).toLocaleString() + '</span></td>' +
+            '<td style="text-align: center;"><span style="color: #4A148C; font-weight: 700;">' + Number(item.tiktok || 0).toLocaleString() + '</span></td>' +
+            '<td style="text-align: center;"><span style="color: var(--text-muted); font-size: 12px;"><i class="fa-solid fa-users"></i> ' + (item.unique_ips || 0) + '</span></td>' +
+            '<td style="text-align: center; font-size: 12px; color: var(--text-muted);">' + escapeHtml(item.last_time || '--') + '</td>' +
+            '<td style="text-align: center;">' +
+              '<button type="button" class="btn btn-outline btn-sm btn-aff-view-date" data-date="' + escapeHtml(item.date) + '" style="font-size: 11.5px; padding: 3px 8px; border-radius: 4px;">' +
+                '<i class="fa-solid fa-eye"></i> Xem ngày này' +
+              '</button>' +
+            '</td>' +
+          '</tr>';
+        });
+
+        $body.html(rowsHtml);
+      },
+      error: function(xhr, status, err) {
+        $body.html('<tr><td colspan="9" style="text-align: center; padding: 20px; color: #dc2626;"><i class="fa-solid fa-circle-exclamation"></i> Lỗi kết nối máy chủ khi lấy dữ liệu click!</td></tr>');
+      }
+    });
+  }
+
+  // Sự kiện chọn ngày cho Affiliate Click
+  $('#affiliateDailyDatePicker').on('change', function() {
+    const val = $(this).val();
+    if (val) {
+      $('.btn-aff-quick-date').removeClass('active');
+      loadAffiliateDailyStats(val);
+    }
+  });
+
+  $(document).on('click', '.btn-aff-quick-date', function(e) {
+    e.preventDefault();
+    $('.btn-aff-quick-date').removeClass('active');
+    $(this).addClass('active');
+    const dt = $(this).data('date');
+    loadAffiliateDailyStats(dt);
+  });
+
+  $(document).on('click', '.btn-aff-view-date', function(e) {
+    e.preventDefault();
+    const dt = $(this).data('date');
+    if (dt) {
+      $('.btn-aff-quick-date').removeClass('active');
+      $('#affiliateDailyDatePicker').val(dt);
+      loadAffiliateDailyStats(dt);
+      $('html, body').animate({ scrollTop: $('#admTabAffiliate').offset().top - 40 }, 250);
+    }
+  });
+
+  $('#btnRefreshAffiliateDaily').on('click', function(e) {
+    e.preventDefault();
+    loadAffiliateDailyStats(currentAffDailyDate);
+  });
+
+  // =========================================================================
+  // JAVASCRIPT: THỐNG KÊ SỐ LƯỢNG ĐỌC THEO NGÀY (HÌNH 2: TOÀN TRANG, TỪNG TRUYỆN, TỪNG CHƯƠNG & LỊCH SỬ)
+  // =========================================================================
+  let currentReadingDate = 'today';
+  let currentReadingStoryId = 0;
+  let currentReadingSearch = '';
+  let dailyReadingCachedData = null;
+
+  function loadDailyReadingStats(date, storyId, search) {
+    date = date || currentReadingDate || 'today';
+    currentReadingDate = date;
+    storyId = (storyId !== undefined) ? storyId : currentReadingStoryId;
+    currentReadingStoryId = storyId;
+    search = (search !== undefined) ? search : currentReadingSearch;
+    currentReadingSearch = search;
+
+    const $storiesBody = $('#dailyReadingStoriesBody');
+    const $chapsBody   = $('#dailyReadingChaptersBody');
+    const $histBody    = $('#dailyReadingHistoryBody');
+    const $loadingRow  = '<tr><td colspan="9" style="text-align: center; padding: 25px; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin" style="margin-right: 6px; color: var(--primary-green);"></i>Đang tải dữ liệu lượt đọc...</td></tr>';
+
+    $storiesBody.html($loadingRow);
+    $chapsBody.html('<tr><td colspan="7" style="text-align: center; padding: 25px; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin" style="margin-right: 6px; color: var(--primary-green);"></i>Đang tải dữ liệu chương...</td></tr>');
+    $histBody.html('<tr><td colspan="9" style="text-align: center; padding: 25px; color: var(--text-muted);"><i class="fa-solid fa-spinner fa-spin" style="margin-right: 6px; color: var(--primary-green);"></i>Đang tải lịch sử các ngày...</td></tr>');
+
+    $.ajax({
+      url: muopConfig.ajaxUrl,
+      type: 'POST',
+      data: {
+        action: 'muop_get_daily_reading_stats',
+        date: date,
+        story_id: storyId,
+        search: search,
+        nonce: muopConfig.nonce
+      },
+      success: function(res) {
+        if (!res || !res.success || !res.data) {
+          const errRow = '<tr><td colspan="9" style="text-align: center; padding: 20px; color: #dc2626;"><i class="fa-solid fa-circle-exclamation"></i> Có lỗi khi tải dữ liệu! Vui lòng thử lại.</td></tr>';
+          $storiesBody.html(errRow);
+          return;
+        }
+
+        const d = res.data;
+        dailyReadingCachedData = d;
+        const sum = d.summary || {};
+        const stories = d.stories || [];
+        const chapters = d.chapters || [];
+        const history = d.history || [];
+
+        // 1. Cập nhật nhãn và 4 thẻ KPI toàn trang trong ngày
+        $('#labelReadingDateCurrent').text(d.date_label || 'Hôm nay');
+        if (d.selected_date && d.date_type === 'single') {
+          $('#inputAnalyticsReadDate').val(d.selected_date);
+        }
+
+        $('#statDailySiteTotalReads').text(Number(sum.total_reads || 0).toLocaleString());
+        $('#statDailySiteChapterReads').text(Number(sum.chapter_reads || 0).toLocaleString());
+        $('#statDailySiteIntroViews').text(Number(sum.intro_views || 0).toLocaleString());
+        $('#statDailySiteUniqueReaders').text(Number(sum.unique_readers || 0).toLocaleString());
+        $('#badgeReadingTotalStories').text((sum.total_stories || 0) + ' truyện có lượt đọc');
+
+        $('#countSubTabStories').text(stories.length);
+        $('#countSubTabChapters').text(chapters.length);
+
+        // 2. Render Bảng Từng Bộ Truyện
+        if (!stories.length) {
+          $storiesBody.empty();
+          $('#dailyReadingStoriesEmpty').show();
+        } else {
+          $('#dailyReadingStoriesEmpty').hide();
+          let sHtml = '';
+          stories.forEach(function(st, idx) {
+            const stt = idx + 1;
+            const pct = st.percentage || 0;
+            sHtml += '<tr>' +
+              '<td style="text-align: center; font-weight: 700; color: var(--text-muted);">' + stt + '</td>' +
+              '<td>' +
+                '<div style="display: flex; align-items: center; gap: 10px;">' +
+                  '<img src="' + escapeHtml(st.thumbnail) + '" alt="" style="width: 32px; height: 42px; object-fit: cover; border-radius: 3px; border: 1px solid var(--border-color); flex-shrink: 0;" />' +
+                  '<div>' +
+                    '<a href="' + escapeHtml(st.url) + '" target="_blank" style="font-weight: 700; color: var(--text-color); text-decoration: none; display: block; line-height: 1.3;">' + escapeHtml(st.story_title) + '</a>' +
+                    '<span style="font-size: 11px; color: var(--text-muted);"><i class="fa-solid fa-list-check"></i> ' + (st.active_chapters || 0) + ' chương đọc trong ngày</span>' +
+                  '</div>' +
+                '</div>' +
+              '</td>' +
+              '<td><span style="font-size: 12.5px; color: var(--text-muted);"><i class="fa-solid fa-feather-pointed" style="color: var(--primary-green);"></i> ' + escapeHtml(st.author_name || 'Ban biên tập') + '</span></td>' +
+              '<td style="text-align: center;"><span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 13.5px; font-weight: 800; padding: 4px 10px; border-radius: 4px;">' + Number(st.total_reads || 0).toLocaleString() + '</span></td>' +
+              '<td style="text-align: center;"><strong style="color: #15803d;">' + Number(st.chapter_reads || 0).toLocaleString() + '</strong></td>' +
+              '<td style="text-align: center;"><strong style="color: #b45309;">' + Number(st.intro_views || 0).toLocaleString() + '</strong></td>' +
+              '<td style="text-align: center;"><span style="color: #7e22ce; font-weight: 600;"><i class="fa-solid fa-users" style="font-size: 11px;"></i> ' + (st.unique_readers || 0) + '</span></td>' +
+              '<td>' +
+                '<div style="display: flex; align-items: center; gap: 8px;">' +
+                  '<div style="flex: 1; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden;">' +
+                    '<div style="width: ' + pct + '%; height: 100%; background: var(--primary-green); border-radius: 3px;"></div>' +
+                  '</div>' +
+                  '<span style="font-size: 11.5px; font-weight: 700; color: var(--text-muted); min-width: 38px; text-align: right;">' + pct + '%</span>' +
+                '</div>' +
+              '</td>' +
+              '<td style="text-align: center;">' +
+                '<button type="button" class="btn btn-outline btn-sm btn-view-story-chapters" data-story-id="' + st.story_id + '" data-story-title="' + escapeHtml(st.story_title) + '" style="font-size: 11.5px; padding: 3px 8px; border-radius: 4px;">' +
+                  '<i class="fa-solid fa-list-ol"></i> Xem chương' +
+                '</button>' +
+              '</td>' +
+            '</tr>';
+          });
+          $storiesBody.html(sHtml);
+        }
+
+        // 3. Render Bảng Từng Chương
+        if (!chapters.length) {
+          $chapsBody.empty();
+          $('#dailyReadingChaptersEmpty').show();
+        } else {
+          $('#dailyReadingChaptersEmpty').hide();
+          let cHtml = '';
+          chapters.forEach(function(cp, idx) {
+            const stt = idx + 1;
+            cHtml += '<tr>' +
+              '<td style="text-align: center; font-weight: 700; color: var(--text-muted);">' + stt + '</td>' +
+              '<td><strong style="color: var(--text-color);">' + escapeHtml(cp.story_title) + '</strong></td>' +
+              '<td>' +
+                '<a href="' + escapeHtml(cp.url) + '" target="_blank" style="font-weight: 600; color: var(--primary-green); text-decoration: none;">' +
+                  '<i class="fa-regular fa-file-lines" style="margin-right: 4px;"></i> ' + escapeHtml(cp.chapter_title) +
+                '</a>' +
+              '</td>' +
+              '<td style="text-align: center;"><span class="badge" style="background: #f0fdf4; color: #15803d; font-size: 13px; font-weight: 800; padding: 3px 9px; border-radius: 4px;">' + Number(cp.total_reads || 0).toLocaleString() + '</span></td>' +
+              '<td style="text-align: center;"><span style="color: #7e22ce; font-weight: 600;"><i class="fa-solid fa-users" style="font-size: 11px;"></i> ' + (cp.unique_readers || 0) + '</span></td>' +
+              '<td style="text-align: center; font-weight: 600; color: var(--text-muted);">' + (cp.percentage || 0) + '%</td>' +
+              '<td style="text-align: center; font-size: 12px; color: var(--text-muted);">' + escapeHtml(cp.last_read_time || '--') + '</td>' +
+            '</tr>';
+          });
+          $chapsBody.html(cHtml);
+        }
+
+        // 4. Render Bảng Lịch Sử Các Ngày Trước Đó
+        if (!history.length) {
+          $histBody.html('<tr><td colspan="9" style="text-align: center; padding: 25px; color: var(--text-muted);">Chưa có dữ liệu lịch sử các ngày.</td></tr>');
+        } else {
+          let hHtml = '';
+          history.forEach(function(hi) {
+            const isSelected = (hi.date === d.selected_date && d.date_type === 'single');
+            const rowBg = isSelected ? 'style="background: #f0fdf4; font-weight: 600;"' : '';
+            const tagBadge = hi.day_tag === 'Hôm nay' 
+              ? '<span class="badge" style="background: #dcfce7; color: #15803d; font-size: 11px;">Hôm nay</span>'
+              : (hi.day_tag === 'Hôm qua' 
+                  ? '<span class="badge" style="background: #e0f2fe; color: #0369a1; font-size: 11px;">Hôm qua</span>'
+                  : (hi.day_tag === 'Hôm kia' 
+                      ? '<span class="badge" style="background: #f3e8ff; color: #7e22ce; font-size: 11px;">Hôm kia</span>'
+                      : '<span style="color: var(--text-muted); font-size: 12px;">' + escapeHtml(hi.day_tag) + '</span>'));
+
+            hHtml += '<tr ' + rowBg + '>' +
+              '<td><strong style="color: var(--text-color);">' + escapeHtml(hi.date_formatted) + '</strong></td>' +
+              '<td>' + tagBadge + '</td>' +
+              '<td style="text-align: center;"><span class="badge" style="background: #eff6ff; color: #1d4ed8; font-size: 13.5px; font-weight: 800; padding: 4px 10px;">' + Number(hi.total_reads || 0).toLocaleString() + '</span></td>' +
+              '<td style="text-align: center;"><strong style="color: #15803d;">' + Number(hi.chapter_reads || 0).toLocaleString() + '</strong></td>' +
+              '<td style="text-align: center;"><strong style="color: #b45309;">' + Number(hi.intro_views || 0).toLocaleString() + '</strong></td>' +
+              '<td style="text-align: center;"><span style="color: #7e22ce; font-weight: 600;"><i class="fa-solid fa-users"></i> ' + (hi.unique_readers || 0) + '</span></td>' +
+              '<td style="text-align: center;"><span class="badge" style="background: #f1f5f9; color: var(--text-color); font-size: 12px;">' + (hi.total_stories || 0) + ' truyện</span></td>' +
+              '<td style="text-align: center; font-size: 12px; color: var(--text-muted);">' + escapeHtml(hi.last_time || '--') + '</td>' +
+              '<td style="text-align: center;">' +
+                '<button type="button" class="btn btn-outline btn-sm btn-reading-view-date" data-date="' + escapeHtml(hi.date) + '" style="font-size: 11.5px; padding: 3px 8px; border-radius: 4px;">' +
+                  '<i class="fa-solid fa-eye"></i> Xem ngày này' +
+                '</button>' +
+              '</td>' +
+            '</tr>';
+          });
+          $histBody.html(hHtml);
+        }
+      },
+      error: function() {
+        $storiesBody.html('<tr><td colspan="9" style="text-align: center; padding: 20px; color: #dc2626;"><i class="fa-solid fa-circle-exclamation"></i> Lỗi kết nối khi lấy dữ liệu lượt đọc!</td></tr>');
+      }
+    });
+  }
+
+  // Sự kiện chọn ngày cho Reading Stats
+  $('#inputAnalyticsReadDate').on('change', function() {
+    const val = $(this).val();
+    if (val) {
+      $('.btn-read-quick-date').removeClass('active');
+      loadDailyReadingStats(val, currentReadingStoryId, currentReadingSearch);
+    }
+  });
+
+  $(document).on('click', '.btn-read-quick-date', function(e) {
+    e.preventDefault();
+    $('.btn-read-quick-date').removeClass('active');
+    $(this).addClass('active');
+    const dt = $(this).data('date');
+    loadDailyReadingStats(dt, currentReadingStoryId, currentReadingSearch);
+  });
+
+  $(document).on('click', '.btn-reading-view-date', function(e) {
+    e.preventDefault();
+    const dt = $(this).data('date');
+    if (dt) {
+      $('.btn-read-quick-date').removeClass('active');
+      $('#inputAnalyticsReadDate').val(dt);
+      loadDailyReadingStats(dt, currentReadingStoryId, currentReadingSearch);
+      // Switch back to "by-story" panel
+      $('.btn-subtab-reading').css({ background: '#ffffff', color: 'var(--text-color)', borderColor: 'var(--border-color)' });
+      $('[data-subtab="by-story"]').css({ background: '#f0fdf4', color: '#166534', borderColor: '#86efac' }).addClass('active');
+      $('.reading-subtab-panel').hide();
+      $('#panelReadingByStory').show();
+      $('html, body').animate({ scrollTop: $('#admTabAnalytics').offset().top - 40 }, 250);
+    }
+  });
+
+  // Chuyển tab con: Từng Truyện / Từng Chương / Lịch Sử
+  $(document).on('click', '.btn-subtab-reading', function(e) {
+    e.preventDefault();
+    $('.btn-subtab-reading').removeClass('active').css({ background: '#ffffff', color: 'var(--text-color)', borderColor: 'var(--border-color)' });
+    $(this).addClass('active').css({ background: '#f0fdf4', color: '#166534', borderColor: '#86efac' });
+    const tab = $(this).data('subtab');
+    $('.reading-subtab-panel').hide();
+    if (tab === 'by-story') {
+      $('#panelReadingByStory').show();
+    } else if (tab === 'by-chapter') {
+      $('#panelReadingByChapter').show();
+    } else if (tab === 'by-history') {
+      $('#panelReadingByHistory').show();
+    }
+  });
+
+  // =========================================================================
+  // CUSTOM STORY SELECTOR LOGIC (ĐẸP, CÓ TÌM KIẾM, ĐỒNG BỘ 2 CHIỀU)
+  // =========================================================================
+  const $storySelectContainer = $('#customReadingStorySelect');
+  const $storySelectTrigger   = $('#btnStorySelectTrigger');
+  const $storySelectTriggerText = $('#storySelectTriggerText');
+  const $storySelectClear     = $('#btnStorySelectClear');
+  const $storyTriggerIcon     = $('#storyTriggerIcon');
+  const $storySelectDropdown  = $('#storySelectDropdown');
+  const $storySearchInput     = $('#inputFilterStoryOptions');
+  const $storySearchClear     = $('#btnClearStorySearch');
+  const $storyList            = $('#storyDropdownList');
+  const $storyItems           = $storyList.find('.story-dropdown-item');
+  const $storyEmpty           = $('#storyDropdownEmpty');
+  const $nativeStorySelect    = $('#selectReadingStoryFilter');
+
+  function openStoryDropdown() {
+    $storySelectContainer.addClass('open');
+    $storySearchInput.val('').trigger('input');
+    setTimeout(function() { $storySearchInput.focus(); }, 60);
+  }
+
+  function closeStoryDropdown() {
+    $storySelectContainer.removeClass('open');
+  }
+
+  $storySelectTrigger.on('click', function(e) {
+    e.stopPropagation();
+    if ($storySelectContainer.hasClass('open')) {
+      closeStoryDropdown();
+    } else {
+      openStoryDropdown();
+    }
+  });
+
+  $(document).on('click', function(e) {
+    if (!$(e.target).closest('#customReadingStorySelect').length) {
+      closeStoryDropdown();
+    }
+  });
+
+  $storySelectDropdown.on('click', function(e) {
+    e.stopPropagation();
+  });
+
+  // Filter items as user types
+  $storySearchInput.on('input', function() {
+    const q = $(this).val().trim().toLowerCase();
+    let visibleCount = 0;
+
+    if (q.length > 0) {
+      $storySearchClear.show();
+    } else {
+      $storySearchClear.hide();
+    }
+
+    $storyItems.each(function() {
+      const $item = $(this);
+      const text = ($item.data('search-text') || '').toString().toLowerCase();
+      if (!q || text.indexOf(q) !== -1) {
+        $item.show();
+        visibleCount++;
+      } else {
+        $item.hide();
+      }
+    });
+
+    if (visibleCount === 0) {
+      $storyEmpty.show();
+    } else {
+      $storyEmpty.hide();
+    }
+  });
+
+  $storySearchClear.on('click', function() {
+    $storySearchInput.val('').trigger('input').focus();
+  });
+
+  // Keyboard navigation inside dropdown search
+  $storySearchInput.on('keydown', function(e) {
+    if (e.key === 'Escape') {
+      closeStoryDropdown();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      const $firstVisible = $storyItems.filter(':visible').first();
+      if ($firstVisible.length) {
+        $firstVisible.trigger('click');
+      }
+    }
+  });
+
+  // Handle item click
+  $storyItems.on('click', function() {
+    const sId = parseInt($(this).data('story-id'), 10) || 0;
+    updateCustomStorySelectorUI(sId);
+    closeStoryDropdown();
+    $nativeStorySelect.val(sId).trigger('change');
+  });
+
+  // Clear button on trigger
+  $storySelectClear.on('click', function(e) {
+    e.stopPropagation();
+    updateCustomStorySelectorUI(0);
+    closeStoryDropdown();
+    $nativeStorySelect.val(0).trigger('change');
+  });
+
+  // Global UI sync function
+  window.updateCustomStorySelectorUI = function(storyId) {
+    storyId = parseInt(storyId, 10) || 0;
+    $storyItems.removeClass('active');
+    const $targetItem = $storyItems.filter('[data-story-id="' + storyId + '"]');
+    
+    if ($targetItem.length) {
+      $targetItem.addClass('active');
+    } else {
+      $storyItems.filter('[data-story-id="0"]').addClass('active');
+    }
+
+    if (storyId === 0) {
+      $storySelectTriggerText.text('Tất cả truyện (' + ($storyItems.length - 1) + ')');
+      $storyTriggerIcon.html('<i class="fa-solid fa-book-bookmark"></i>');
+      $storySelectClear.hide();
+      $storySelectTrigger.attr('title', 'Đang xem tất cả truyện');
+    } else {
+      const title = $targetItem.data('story-title') || 'Truyện #' + storyId;
+      const thumb = $targetItem.data('story-thumb');
+      $storySelectTriggerText.text(title);
+      $storySelectTrigger.attr('title', 'Đang lọc: ' + title);
+      if (thumb) {
+        $storyTriggerIcon.html('<img src="' + thumb + '" alt="" />');
+      } else {
+        $storyTriggerIcon.html('<i class="fa-solid fa-book-open"></i>');
+      }
+      $storySelectClear.show();
+    }
+  };
+
+  // Xem chi tiết chương của một truyện
+  $(document).on('click', '.btn-view-story-chapters', function(e) {
+    e.preventDefault();
+    const sId = $(this).data('story-id');
+    if (sId) {
+      $('#selectReadingStoryFilter').val(sId);
+      if (window.updateCustomStorySelectorUI) { window.updateCustomStorySelectorUI(sId); }
+      currentReadingStoryId = sId;
+      // Switch to chapter tab
+      $('.btn-subtab-reading').removeClass('active').css({ background: '#ffffff', color: 'var(--text-color)', borderColor: 'var(--border-color)' });
+      $('[data-subtab="by-chapter"]').addClass('active').css({ background: '#f0fdf4', color: '#166534', borderColor: '#86efac' });
+      $('.reading-subtab-panel').hide();
+      $('#panelReadingByChapter').show();
+      loadDailyReadingStats(currentReadingDate, sId, currentReadingSearch);
+    }
+  });
+
+  // Bộ lọc select truyện
+  $('#selectReadingStoryFilter').on('change', function() {
+    const sId = parseInt($(this).val(), 10) || 0;
+    currentReadingStoryId = sId;
+    loadDailyReadingStats(currentReadingDate, sId, currentReadingSearch);
+  });
+
+  // Tìm kiếm realtime (debounce 300ms)
+  let readingSearchTimeout = null;
+  $('#inputDailyReadingSearch').on('input', function() {
+    clearTimeout(readingSearchTimeout);
+    const q = $(this).val();
+    readingSearchTimeout = setTimeout(function() {
+      currentReadingSearch = q;
+      loadDailyReadingStats(currentReadingDate, currentReadingStoryId, q);
+    }, 300);
+  });
+
+  $('#btnRefreshDailyReading').on('click', function(e) {
+    e.preventDefault();
+    loadDailyReadingStats(currentReadingDate, currentReadingStoryId, currentReadingSearch);
+  });
+
+  // Khởi chạy khi tải trang
+  setTimeout(function() {
+    loadDailyReadingStats('today');
+    loadAffiliateDailyStats('today');
+  }, 300);
+
+    const originalSwitchAdminTab = switchAdminTab;
   switchAdminTab = function(tabId) {
     originalSwitchAdminTab(tabId);
     setTimeout(function() {

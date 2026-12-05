@@ -18,7 +18,7 @@ if (!defined('ABSPATH')) {
 
 if (!defined('MUOP_THEME_VERSION')) {
 
-    define('MUOP_THEME_VERSION', '2.6.0');
+    define('MUOP_THEME_VERSION', '2.9.0');
 
 }
 
@@ -35,6 +35,20 @@ if (!defined('MUOP_THEME_URI')) {
 }
 
 
+
+if (file_exists(MUOP_THEME_DIR . '/inc/upload-helper.php')) {
+    require_once MUOP_THEME_DIR . '/inc/upload-helper.php';
+}
+if (file_exists(MUOP_THEME_DIR . '/inc/bg-music.php')) {
+    require_once MUOP_THEME_DIR . '/inc/bg-music.php';
+}
+if (!function_exists('muop_is_admin_dashboard_page')) {
+    function muop_is_admin_dashboard_page() {
+        return is_page('quan-ly-admin')
+            || is_page_template('page-quan-ly-admin.php')
+            || is_page_template('templates/page-quan-ly-admin.php');
+    }
+}
 
 // Thiết lập múi giờ chuẩn Việt Nam (GMT+7)
 
@@ -70,9 +84,9 @@ function muop_setup_theme() {
 
     add_theme_support('custom-logo');
 
-    add_image_size('muop-cover', 300, 420, true);
+    add_image_size('muop-cover', 400, 560, true);
 
-    add_image_size('muop-cover-thumb', 120, 168, true);
+    add_image_size('muop-cover-thumb', 150, 210, true);
 
     
 
@@ -109,6 +123,43 @@ add_action('send_headers', function() {
     }
 
 });
+
+/**
+ * --------------------------------------------------------------------------
+ * BỘ TỐI ƯU HÓA HÌNH ẢNH TOÀN DIỆN (ULTRA-SHARP WEBP AUTO-COMPRESSION)
+ * --------------------------------------------------------------------------
+ * - Tự động nén & xuất toàn bộ ảnh thumbnail sang chuẩn WebP.
+ * - Đảm bảo độ sắc nét cao nhất (Quality 85%), loại bỏ mờ nhòe.
+ * - Giảm 75% - 85% dung lượng ảnh để website tải nhanh như chớp.
+ * - Tự động giới hạn kích thước ảnh gốc không vượt quá 1600px.
+ */
+
+// 1. Ép WordPress tạo toàn bộ các kích cỡ ảnh (thumbnails) sang định dạng WebP
+add_filter('image_editor_output_format', function($formats) {
+    $formats['image/jpeg'] = 'image/webp';
+    $formats['image/png']  = 'image/webp';
+    return $formats;
+});
+
+// 2. Tinh chỉnh chất lượng nén ở mức 85% - Điểm ngọt hoàn hảo: sắc nét, không vỡ nét
+add_filter('wp_editor_set_quality', function($quality, $mime_type) {
+    if ($mime_type === 'image/webp' || $mime_type === 'image/jpeg') {
+        return 85;
+    }
+    return $quality;
+}, 10, 2);
+
+// 3. Tự động thu nhỏ ảnh gốc nếu vượt quá 1600px để chống tràn dung lượng hosting
+add_filter('big_image_size_threshold', function() {
+    return 1600;
+});
+
+// 4. Cho phép tải lên định dạng .webp chuẩn trong Media Library
+add_filter('upload_mimes', function($mimes) {
+    $mimes['webp'] = 'image/webp';
+    return $mimes;
+});
+
 
 
 
@@ -1626,6 +1677,23 @@ function muop_create_required_pages() {
 
 add_action('init', 'muop_create_required_pages');
 
+/**
+ * Tự động làm mới Rewrite Rules khi cập nhật phiên bản theme lên hosting
+ * để tránh lỗi 404 / "Không tìm thấy nội dung" sau khi ghi đè file.
+ */
+function muop_auto_flush_rewrite_on_update() {
+    $saved_ver = (string) get_option('muop_theme_rewrite_ver', '');
+    $rules     = get_option('rewrite_rules');
+    $need_flush = ($saved_ver !== MUOP_THEME_VERSION) || !is_array($rules) || empty($rules);
+
+    if ($need_flush) {
+        flush_rewrite_rules(false);
+        update_option('muop_theme_rewrite_ver', MUOP_THEME_VERSION);
+        delete_transient('muop_all_genres_list');
+    }
+}
+add_action('init', 'muop_auto_flush_rewrite_on_update', 99);
+
 
 
 // 6. Enqueue Scripts and Styles
@@ -1728,7 +1796,7 @@ function muop_enqueue_scripts() {
 
                 'fields'         => 'ids',
 
-                'post_status'    => array('publish', 'pending', 'draft', 'future')
+                'post_status'    => array('publish', 'pending', 'draft', 'future', 'private')
 
             ));
 
@@ -1778,7 +1846,13 @@ function muop_enqueue_scripts() {
 
         'stickerBaseUrl'=> wp_make_link_relative(get_template_directory_uri() . '/assets/images/stickers/'),
 
-        'sensitiveWords'=> function_exists('muop_get_sensitive_words') ? muop_get_sensitive_words() : array()
+        'sensitiveWords'=> function_exists('muop_get_sensitive_words') ? muop_get_sensitive_words() : array(),
+
+        'bgMusic'       => function_exists('muop_get_site_bg_music') ? muop_get_site_bg_music() : null,
+
+        'hasFfmpeg'     => (bool) (function_exists('muop_is_ffmpeg_available') && muop_is_ffmpeg_available()),
+
+        'maxUploadBytes'=> function_exists('muop_get_effective_max_upload_bytes') ? muop_get_effective_max_upload_bytes() : (8 * 1024 * 1024)
 
     ));
 
@@ -2429,7 +2503,7 @@ function muop_render_sticker_picker() {
 
             <?php foreach ($stickers as $idx => $set) : ?>
 
-                <div class="sticker-tab-pane <?php echo $idx === 0 ? 'active' : ''; ?>" id="pane-<?php echo esc_attr($set['id']); ?>">
+                <div class="sticker-tab-pane <?php echo $idx === 0 ? 'active' : ''; ?>" data-pane="<?php echo esc_attr($set['id']); ?>">
 
                     <div class="sticker-grid">
 
@@ -3752,77 +3826,66 @@ function muop_ajax_register_handler() {
 
 
 // 8.3 Affiliate Click Tracking (Shopee & TikTok)
-
 add_action('wp_ajax_nopriv_muop_track_click', 'muop_ajax_track_click_handler');
-
 add_action('wp_ajax_muop_track_click', 'muop_ajax_track_click_handler');
-
 function muop_ajax_track_click_handler() {
-
     global $wpdb;
-
-    $link_type   = isset($_POST['link_type']) ? sanitize_text_field($_POST['link_type']) : 'shopee';
-
-    $url         = isset($_POST['url']) ? esc_url_raw($_POST['url']) : '';
-
-    $story_id    = isset($_POST['story_id']) ? intval($_POST['story_id']) : 0;
-
-    $chapter_num = isset($_POST['chapter_num']) ? intval($_POST['chapter_num']) : 0;
-
-    $user_id     = get_current_user_id();
-
-
+    $raw_link_type = isset($_POST['link_type']) ? sanitize_text_field($_POST['link_type']) : 'shopee';
+    $variant       = isset($_POST['link_variant']) ? sanitize_text_field($_POST['link_variant']) : '';
+    $url           = isset($_POST['url']) ? esc_url_raw($_POST['url']) : '';
+    $story_id      = isset($_POST['story_id']) ? intval($_POST['story_id']) : 0;
+    $chapter_num   = isset($_POST['chapter_num']) ? intval($_POST['chapter_num']) : 0;
+    $user_id       = get_current_user_id();
 
     $ip         = isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field($_SERVER['REMOTE_ADDR']) : '';
-
     $user_agent = isset($_SERVER['HTTP_USER_AGENT']) ? sanitize_text_field($_SERVER['HTTP_USER_AGENT']) : '';
 
+    $shopee_url_1 = get_option('muop_shopee_url', '');
+    $shopee_url_2 = get_option('muop_shopee_url_2', '');
 
+    // Phân loại chính xác 1 trong 3 link: 'shopee_1', 'shopee_2' hoặc 'tiktok'
+    if ($raw_link_type === 'tiktok' || strpos($raw_link_type, 'tiktok') !== false) {
+        $link_type = 'tiktok';
+    } elseif ($variant === 'shopee_2' || $raw_link_type === 'shopee_2' || (!empty($shopee_url_2) && trim($url) === trim($shopee_url_2))) {
+        $link_type = 'shopee_2';
+    } else {
+        $link_type = 'shopee_1';
+    }
 
     $table_clicks = $wpdb->prefix . 'affiliate_clicks';
-
     $wpdb->insert($table_clicks, array(
-
         'link_type'   => $link_type,
-
         'url'         => $url,
-
         'ip'          => $ip,
-
         'user_agent'  => $user_agent,
-
         'user_id'     => $user_id,
-
         'story_id'    => $story_id,
-
         'chapter_num' => $chapter_num,
-
         'created_at'  => current_time('mysql')
-
     ));
 
-
-
-    // Also update global counters
-
-    $option_key = ($link_type === 'tiktok') ? 'muop_tiktok_clicks_count' : 'muop_shopee_clicks_count';
-
-    $count = (int) get_option($option_key, 0) + 1;
-
-    update_option($option_key, $count);
-
-
+    // Cập nhật bộ đếm chi tiết 3 link và bộ đếm tổng
+    if ($link_type === 'tiktok') {
+        $opt = 'muop_tiktok_clicks_count';
+        $count = (int) get_option($opt, 0) + 1;
+        update_option($opt, $count);
+    } elseif ($link_type === 'shopee_2') {
+        $opt = 'muop_shopee_2_clicks_count';
+        $count = (int) get_option($opt, 0) + 1;
+        update_option($opt, $count);
+        update_option('muop_shopee_clicks_count', (int) get_option('muop_shopee_clicks_count', 0) + 1);
+    } else {
+        $opt = 'muop_shopee_1_clicks_count';
+        $count = (int) get_option($opt, 0) + 1;
+        update_option($opt, $count);
+        update_option('muop_shopee_clicks_count', (int) get_option('muop_shopee_clicks_count', 0) + 1);
+    }
 
     wp_send_json_success(array(
-
         'recorded'   => true,
-
         'link_type'  => $link_type,
-
         'totalCount' => $count
-
     ));
-
 }
 
 
@@ -4145,6 +4208,295 @@ function muop_ajax_save_history_handler() {
 
 
 
+/**
+ * Lấy thông tin hiển thị của tác giả bình luận:
+ * - Nếu là Admin hoặc Dịch Giả: hiển thị tên Nhóm Dịch + badge "Nhóm dịch" + URL team + avatar team (nếu có).
+ * - Nếu là Độc Giả: hiển thị display_name + avatar cá nhân (nếu có).
+ */
+function muop_get_comment_author_identity($user_id, $post_id = 0, $fallback_name = '') {
+    $user_id = (int) $user_id;
+    $post_id = (int) $post_id;
+    $user = $user_id > 0 ? get_userdata($user_id) : false;
+
+    $display_name = $fallback_name ?: 'Độc giả';
+    $is_team      = false;
+    $role_badge   = '';
+    $team_url     = '';
+    $team_term_id = 0;
+    $avatar_url   = '';
+
+    if ($user) {
+        $display_name = !empty($user->display_name) ? $user->display_name : $user->user_login;
+        $roles = (array) $user->roles;
+        $is_admin = (function_exists('muop_is_admin') && muop_is_admin($user_id)) || in_array('administrator', $roles, true);
+        $is_translator = !$is_admin && in_array('dich_gia', $roles, true);
+
+        if ($is_admin) {
+            $is_team = true;
+            $role_badge = 'Nhóm dịch';
+            $admin_term = get_term_by('slug', 'muop-dang-cung-co-vi-ngot', 'team_dich');
+            if (!$admin_term || is_wp_error($admin_term)) {
+                $admin_term = get_term_by('name', 'Mướp Đắng Cũng Có Vị Ngọt', 'team_dich');
+            }
+            if ($admin_term && !is_wp_error($admin_term)) {
+                $display_name = $admin_term->name;
+                $team_term_id = (int) $admin_term->term_id;
+                $link = get_term_link($admin_term);
+                if (!is_wp_error($link)) {
+                    $team_url = $link;
+                }
+            } else {
+                $display_name = 'Mướp Đắng Cũng Có Vị Ngọt';
+                $team_url = home_url('/team-dich/muop-dang-cung-co-vi-ngot/');
+            }
+        } elseif ($is_translator) {
+            $is_team = true;
+            $role_badge = 'Nhóm dịch';
+
+            $resolve_story_team = function($sid) {
+                $sid = (int) $sid;
+                if (!$sid) return null;
+                $terms = get_the_terms($sid, 'team_dich');
+                if (!empty($terms) && !is_wp_error($terms)) {
+                    $term = $terms[0];
+                    $link = get_term_link($term);
+                    return array(
+                        'name'    => $term->name,
+                        'term_id' => (int) $term->term_id,
+                        'url'     => !is_wp_error($link) ? $link : '',
+                    );
+                }
+                $team_meta = trim((string) get_post_meta($sid, '_truyen_team', true));
+                if ($team_meta !== '') {
+                    $term = get_term_by('name', $team_meta, 'team_dich');
+                    if (!$term || is_wp_error($term)) {
+                        $term = get_term_by('slug', sanitize_title($team_meta), 'team_dich');
+                    }
+                    if ($term && !is_wp_error($term)) {
+                        $link = get_term_link($term);
+                        return array(
+                            'name'    => $term->name,
+                            'term_id' => (int) $term->term_id,
+                            'url'     => !is_wp_error($link) ? $link : '',
+                        );
+                    }
+                    return array(
+                        'name'    => $team_meta,
+                        'term_id' => 0,
+                        'url'     => home_url('/team-dich/' . sanitize_title($team_meta) . '/'),
+                    );
+                }
+                return null;
+            };
+
+            $resolved_team = null;
+            if ($post_id > 0) {
+                $story_id = $post_id;
+                if (get_post_type($post_id) === 'chuong') {
+                    $story_id = (int) get_post_meta($post_id, '_chuong_truyen_id', true) ?: $post_id;
+                }
+                if ($story_id > 0 && (int) get_post_field('post_author', $story_id) === $user_id) {
+                    $resolved_team = $resolve_story_team($story_id);
+                }
+            }
+
+            if (!$resolved_team) {
+                $user_stories = get_posts(array(
+                    'post_type'      => 'truyen',
+                    'author'         => $user_id,
+                    'posts_per_page' => 5,
+                    'post_status'    => array('publish', 'pending', 'draft'),
+                    'fields'         => 'ids',
+                ));
+                if (!empty($user_stories)) {
+                    foreach ($user_stories as $ust_id) {
+                        $resolved_team = $resolve_story_team($ust_id);
+                        if ($resolved_team) break;
+                    }
+                }
+            }
+
+            if ($resolved_team) {
+                $display_name = $resolved_team['name'];
+                $team_term_id = $resolved_team['term_id'];
+                $team_url     = $resolved_team['url'];
+            } else {
+                $term = get_term_by('name', $display_name, 'team_dich');
+                if (!$term || is_wp_error($term)) {
+                    $term = get_term_by('slug', sanitize_title($display_name), 'team_dich');
+                }
+                if ($term && !is_wp_error($term)) {
+                    $display_name = $term->name;
+                    $team_term_id = (int) $term->term_id;
+                    $link = get_term_link($term);
+                    if (!is_wp_error($link)) {
+                        $team_url = $link;
+                    }
+                }
+            }
+        }
+    }
+
+    if ($team_term_id > 0) {
+        $avatar_url = (string) get_term_meta($team_term_id, '_team_avatar', true);
+    }
+    if ($avatar_url === '' && $user_id > 0) {
+        $avatar_url = (string) get_user_meta($user_id, 'muop_user_avatar', true);
+    }
+    if ($avatar_url !== '' && function_exists('muop_normalize_url')) {
+        $avatar_url = muop_normalize_url($avatar_url);
+    }
+
+    $initial = mb_strtoupper(mb_substr($display_name, 0, 1, 'UTF-8'), 'UTF-8');
+
+    return array(
+        'display_name' => $display_name,
+        'initial'      => $initial ?: 'U',
+        'is_team'      => $is_team,
+        'role_badge'   => $role_badge,
+        'team_url'     => $team_url,
+        'avatar_url'   => $avatar_url,
+    );
+}
+
+/**
+ * Render HTML của một bình luận (gốc hoặc trả lời)
+ */
+function muop_render_comment_item_html($cmt, $post_id, $reply_to_author = '', $is_reply = false, $root_id = 0) {
+    $comment_id = (int) $cmt->comment_ID;
+    $root_id    = $root_id > 0 ? (int) $root_id : $comment_id;
+    $identity   = muop_get_comment_author_identity($cmt->user_id, $post_id, $cmt->comment_author);
+    $item_class = 'comment-item' . ($is_reply ? ' comment-reply-item' : ' comment-thread-root') . ($identity['is_team'] ? ' is-team-comment' : '');
+    ?>
+    <li class="<?php echo esc_attr($item_class); ?>" id="comment-<?php echo $comment_id; ?>" data-comment-id="<?php echo $comment_id; ?>" data-root-id="<?php echo $root_id; ?>">
+        <div class="comment-avatar<?php echo $identity['is_team'] ? ' is-team-avatar' : ''; ?>">
+            <?php if (!empty($identity['avatar_url'])) : ?>
+                <img src="<?php echo esc_url($identity['avatar_url']); ?>" alt="<?php echo esc_attr($identity['display_name']); ?>" class="comment-avatar-img" loading="lazy" />
+            <?php else : ?>
+                <?php echo esc_html($identity['initial']); ?>
+            <?php endif; ?>
+        </div>
+        <div class="comment-body">
+            <div class="comment-header-row">
+                <div class="comment-author-meta">
+                    <?php if (!empty($identity['team_url'])) : ?>
+                        <a href="<?php echo esc_url($identity['team_url']); ?>" class="comment-author-name is-team-name"><?php echo esc_html($identity['display_name']); ?></a>
+                    <?php else : ?>
+                        <span class="comment-author-name"><?php echo esc_html($identity['display_name']); ?></span>
+                    <?php endif; ?>
+                    <?php if ($identity['is_team'] && !empty($identity['role_badge'])) : ?>
+                        <span class="comment-team-badge"><i class="fa-solid fa-feather-pointed"></i> <?php echo esc_html($identity['role_badge']); ?></span>
+                    <?php endif; ?>
+                    <span class="comment-time"><?php echo esc_html(muop_time_ago(strtotime($cmt->comment_date))); ?></span>
+                </div>
+                <div class="comment-item-actions">
+                    <button type="button"
+                            class="btn-reply-comment"
+                            data-comment-id="<?php echo $comment_id; ?>"
+                            data-root-id="<?php echo $root_id; ?>"
+                            data-post-id="<?php echo (int) $post_id; ?>"
+                            data-author="<?php echo esc_attr($identity['display_name']); ?>"
+                            title="Trả lời bình luận này">
+                        <i class="fa-solid fa-reply"></i> Trả lời
+                    </button>
+                    <?php if (muop_can_user_delete_comment($cmt)) : ?>
+                        <button type="button" class="btn-delete-comment" data-comment-id="<?php echo $comment_id; ?>" title="Xóa bình luận">
+                            <i class="fa-solid fa-trash-can"></i> Xóa
+                        </button>
+                    <?php endif; ?>
+                </div>
+            </div>
+            <div class="comment-text">
+                <?php if ($is_reply && !empty($reply_to_author)) : ?>
+                    <span class="comment-reply-mention">@<?php echo esc_html($reply_to_author); ?></span>
+                <?php endif; ?>
+                <?php echo muop_render_comment_content($cmt->comment_content); ?>
+            </div>
+            <div class="comment-reply-form-slot"></div>
+        <?php if ($is_reply) : ?>
+        </div>
+    </li>
+    <?php endif;
+}
+
+/**
+ * Render toàn bộ cây bình luận (gồm bình luận gốc và các câu trả lời lồng bên dưới)
+ */
+function muop_render_comment_thread($post_id, $empty_message = 'Chưa có bình luận nào. Hãy là người đầu tiên để lại cảm nghĩ nhé!') {
+    $post_id = (int) $post_id;
+    $all_comments = get_comments(array(
+        'post_id' => $post_id,
+        'status'  => 'approve',
+        'orderby' => 'comment_date_gmt',
+        'order'   => 'ASC',
+    ));
+
+    $comments_by_id = array();
+    foreach ($all_comments as $c) {
+        $comments_by_id[(int) $c->comment_ID] = $c;
+    }
+
+    $roots = array();
+    $replies_by_root = array();
+
+    foreach ($all_comments as $c) {
+        $cid = (int) $c->comment_ID;
+        $pid = (int) $c->comment_parent;
+
+        if ($pid <= 0 || !isset($comments_by_id[$pid])) {
+            $roots[] = $c;
+            continue;
+        }
+
+        // Tìm bình luận gốc (root) để gom mọi câu trả lời vào cùng một luồng 2 cấp gọn đẹp
+        $curr_parent = $pid;
+        $guard = 0;
+        while ($curr_parent > 0 && isset($comments_by_id[$curr_parent]) && $guard < 50) {
+            $next_parent = (int) $comments_by_id[$curr_parent]->comment_parent;
+            if ($next_parent <= 0 || !isset($comments_by_id[$next_parent])) {
+                break;
+            }
+            $curr_parent = $next_parent;
+            $guard++;
+        }
+
+        $replies_by_root[$curr_parent][] = $c;
+    }
+
+    // Bình luận gốc mới nhất hiển thị trên cùng
+    $roots = array_reverse($roots);
+    ?>
+    <ul class="comment-list-ul" data-post-id="<?php echo $post_id; ?>">
+        <?php if (!empty($roots)) : ?>
+            <?php foreach ($roots as $root_cmt) :
+                $root_id = (int) $root_cmt->comment_ID;
+                $child_replies = isset($replies_by_root[$root_id]) ? $replies_by_root[$root_id] : array();
+
+                // Mở thẻ root comment (đóng </div> và </li> sau khi render danh sách trả lời bên trong)
+                muop_render_comment_item_html($root_cmt, $post_id, '', false, $root_id);
+                ?>
+                <ul class="comment-replies-list<?php echo empty($child_replies) ? ' is-empty' : ''; ?>">
+                    <?php foreach ($child_replies as $rep_cmt) :
+                        $direct_pid = (int) $rep_cmt->comment_parent;
+                        $reply_to_author = '';
+                        if ($direct_pid > 0 && isset($comments_by_id[$direct_pid])) {
+                            $parent_obj = $comments_by_id[$direct_pid];
+                            $parent_identity = muop_get_comment_author_identity($parent_obj->user_id, $post_id, $parent_obj->comment_author);
+                            $reply_to_author = $parent_identity['display_name'];
+                        }
+                        muop_render_comment_item_html($rep_cmt, $post_id, $reply_to_author, true, $root_id);
+                    endforeach; ?>
+                </ul>
+                </div>
+            </li>
+            <?php endforeach; ?>
+        <?php else : ?>
+            <p class="no-comments-placeholder" style="color: var(--text-muted); font-size: 13px;"><?php echo esc_html($empty_message); ?></p>
+        <?php endif; ?>
+    </ul>
+    <?php
+}
+
 // 8.7 Post Comment
 
 add_action('wp_ajax_muop_post_comment', 'muop_ajax_post_comment_handler');
@@ -4175,21 +4527,54 @@ function muop_ajax_post_comment_handler() {
 
 
 
+    if (!$post_id || !get_post($post_id)) {
+
+        wp_send_json_error(array('message' => 'Không tìm thấy bài viết để bình luận!'));
+
+    }
+
     if (empty($comment)) {
 
         wp_send_json_error(array('message' => 'Vui lòng nhập nội dung bình luận!'));
 
     }
 
+    $parent_comment = null;
+    $reply_to_author = '';
+    $root_id = 0;
+
+    if ($parent_id > 0) {
+        $parent_comment = get_comment($parent_id);
+        if (!$parent_comment || (int) $parent_comment->comment_post_ID !== $post_id) {
+            wp_send_json_error(array('message' => 'Bình luận bạn muốn trả lời không tồn tại!'));
+        }
+        $parent_identity = muop_get_comment_author_identity($parent_comment->user_id, $post_id, $parent_comment->comment_author);
+        $reply_to_author = $parent_identity['display_name'];
+
+        $curr = $parent_comment;
+        $guard = 0;
+        while ($curr && (int) $curr->comment_parent > 0 && $guard < 50) {
+            $next = get_comment((int) $curr->comment_parent);
+            if (!$next || (int) $next->comment_post_ID !== $post_id) {
+                break;
+            }
+            $curr = $next;
+            $guard++;
+        }
+        $root_id = $curr ? (int) $curr->comment_ID : $parent_id;
+    }
+
 
 
     $user = wp_get_current_user();
+
+    $identity = muop_get_comment_author_identity($user->ID, $post_id, $user->display_name);
 
     $comment_data = array(
 
         'comment_post_ID'      => $post_id,
 
-        'comment_author'       => $user->display_name,
+        'comment_author'       => $identity['display_name'],
 
         'comment_author_email' => $user->user_email,
 
@@ -4211,15 +4596,15 @@ function muop_ajax_post_comment_handler() {
 
     if ($comment_id) {
 
+        $sender_name = $identity['display_name'];
+
         // 1. Thông báo phản hồi bình luận
 
-        if ($parent_id > 0) {
-
-            $parent_comment = get_comment($parent_id);
+        if ($parent_id > 0 && $parent_comment) {
 
             $clean_preview = preg_replace('/\[sticker:[^\]]+\]/i', '[Sticker]', $comment);
 
-            if ($parent_comment && $parent_comment->user_id && (int) $parent_comment->user_id !== (int) $user->ID) {
+            if ($parent_comment->user_id && (int) $parent_comment->user_id !== (int) $user->ID) {
 
                 muop_add_notification(array(
 
@@ -4229,7 +4614,7 @@ function muop_ajax_post_comment_handler() {
 
                     'type'      => 'comment_reply',
 
-                    'title'     => $user->display_name . ' đã trả lời bình luận của bạn',
+                    'title'     => $sender_name . ' đã trả lời bình luận của bạn',
 
                     'message'   => wp_trim_words($clean_preview, 20),
 
@@ -4257,7 +4642,7 @@ function muop_ajax_post_comment_handler() {
 
         if ($story_post && $story_post->post_author && (int) $story_post->post_author !== (int) $user->ID) {
 
-            if (!isset($parent_comment) || (int) $parent_comment->user_id !== (int) $story_post->post_author) {
+            if (!$parent_comment || (int) $parent_comment->user_id !== (int) $story_post->post_author) {
 
                 $clean_preview = preg_replace('/\[sticker:[^\]]+\]/i', '[Sticker]', $comment);
 
@@ -4271,7 +4656,7 @@ function muop_ajax_post_comment_handler() {
 
                     'title'     => 'Bình luận mới: ' . $story_post->post_title,
 
-                    'message'   => $user->display_name . ': "' . wp_trim_words($clean_preview, 20) . '"',
+                    'message'   => $sender_name . ': "' . wp_trim_words($clean_preview, 20) . '"',
 
                     'link'      => get_permalink($post_id) . '#comment-' . $comment_id
 
@@ -4285,15 +4670,35 @@ function muop_ajax_post_comment_handler() {
 
         wp_send_json_success(array(
 
-            'message'    => 'Bình luận thành công!',
+            'message'         => $parent_id > 0 ? 'Trả lời bình luận thành công!' : 'Bình luận thành công!',
 
-            'comment_id' => $comment_id,
+            'comment_id'      => $comment_id,
 
-            'author'     => $user->display_name,
+            'post_id'         => $post_id,
 
-            'time'       => 'Vừa xong',
+            'parent_id'       => $parent_id,
 
-            'content'    => muop_render_comment_content($comment)
+            'root_id'         => $root_id > 0 ? $root_id : $comment_id,
+
+            'author'          => $identity['display_name'],
+
+            'author_initial'  => $identity['initial'],
+
+            'avatar_url'      => $identity['avatar_url'],
+
+            'is_team'         => $identity['is_team'],
+
+            'role_badge'      => $identity['role_badge'],
+
+            'team_url'        => $identity['team_url'],
+
+            'reply_to_author' => $reply_to_author,
+
+            'time'            => 'Vừa xong',
+
+            'content'         => muop_render_comment_content($comment),
+
+            'can_delete'      => true
 
         ));
 
@@ -5113,7 +5518,7 @@ function muop_ajax_submit_chapter_handler() {
                 }
                 $safe_audio_name = 'audio_c' . $chapter_id . '_' . time() . '_' . wp_generate_password(4, false, false) . '.' . $file_ext;
                 $dest_audio_path = $audio_dir . '/' . $safe_audio_name;
-                if (!empty($audio_file['tmp_name']) && (move_uploaded_file($audio_file['tmp_name'], $dest_audio_path) || copy($audio_file['tmp_name'], $dest_audio_path))) {
+                if (!empty($audio_file['tmp_name']) && function_exists('muop_store_uploaded_file') && muop_store_uploaded_file($audio_file['tmp_name'], $dest_audio_path)) {
                     $chapter_audio_url = $upload_dir['baseurl'] . '/audio/' . $safe_audio_name;
                 }
 
@@ -15915,14 +16320,14 @@ function muop_is_ffmpeg_available() {
  * - Bitrate: 36 kbps LAME CBR (Chỉ ~270KB / phút, tiết kiệm 70% - 90% dung lượng hosting)
  * - Nén 1-pass siêu tốc (~1-2 giây / file), an toàn, không gây quá tải hoặc timeout máy chủ
  */
-function muop_compress_audio_file($file_path) {
+function muop_compress_audio_file($file_path, $kbps = 36) {
     if (!file_exists($file_path) || filesize($file_path) < 15000) {
         return $file_path; // File quá nhỏ hoặc không tồn tại
     }
 
     $ext = strtolower(pathinfo($file_path, PATHINFO_EXTENSION));
-    $allowed = array('mp3', 'wav', 'm4a', 'ogg', 'aac', 'flac');
-    if (!in_array($ext, $allowed)) {
+    $allowed = array('mp3', 'wav', 'm4a', 'ogg', 'aac', 'flac', 'webm');
+    if (!in_array($ext, $allowed, true)) {
         return $file_path;
     }
 
@@ -15931,14 +16336,20 @@ function muop_compress_audio_file($file_path) {
         return $file_path; // FFmpeg không khả dụng, giữ nguyên file gốc
     }
 
+    if (function_exists('set_time_limit')) {
+        @set_time_limit(0);
+    }
+
+    $kbps = max(24, min(128, (int) $kbps));
     $orig_size = filesize($file_path);
     $temp_out = dirname($file_path) . '/cmp_' . uniqid() . '.mp3';
 
-    // Nén nhanh 1-pass CBR chuẩn Lame Mono 24kHz 36k (Không dùng filter 2-pass chậm gây timeout)
+    // Nén nhanh 1-pass CBR chuẩn Lame Mono 24kHz (đa luồng, xử lý nhanh file dài >30 phút)
     $cmd = sprintf(
-        '%s -y -i %s -ac 1 -ar 24000 -c:a libmp3lame -b:a 36k %s 2>&1',
+        '%s -y -threads 0 -i %s -vn -ac 1 -ar 24000 -c:a libmp3lame -b:a %dk %s 2>&1',
         $fb,
         escapeshellarg($file_path),
+        $kbps,
         escapeshellarg($temp_out)
     );
     @exec($cmd, $out, $ret);
@@ -16455,13 +16866,8 @@ function muop_ajax_save_chapter_audio_handler() {
                 $dest_file = $audio_dir . '/' . $safe_name;
 
                 $uploaded = false;
-                if (!empty($file['tmp_name'])) {
-                    if (is_uploaded_file($file['tmp_name'])) {
-                        $uploaded = @move_uploaded_file($file['tmp_name'], $dest_file);
-                    }
-                    if (!$uploaded && file_exists($file['tmp_name'])) {
-                        $uploaded = @copy($file['tmp_name'], $dest_file);
-                    }
+                if (!empty($file['tmp_name']) && function_exists('muop_store_uploaded_file')) {
+                    $uploaded = muop_store_uploaded_file($file['tmp_name'], $dest_file);
                 }
 
                 if ($uploaded && file_exists($dest_file)) {
@@ -16634,7 +17040,7 @@ function muop_ajax_analyze_voice_sample_handler() {
             $new_voice_saved_path = $voices_dir . '/' . $voice_filename;
             $new_voice_saved_url  = $upload_dir['baseurl'] . '/voices/' . $voice_filename;
 
-            if (move_uploaded_file($ref_file['tmp_name'], $new_voice_saved_path)) {
+            if (function_exists('muop_store_uploaded_file') && muop_store_uploaded_file($ref_file['tmp_name'], $new_voice_saved_path)) {
                 $compressed_voice = function_exists('muop_compress_audio_file') ? muop_compress_audio_file($new_voice_saved_path) : $new_voice_saved_path;
                 $ref_audio_path = $compressed_voice;
                 $ref_audio_url  = $upload_dir['baseurl'] . '/voices/' . basename($compressed_voice);
@@ -16827,7 +17233,7 @@ function muop_ajax_convert_tts_chapter_audio_handler() {
             $new_voice_saved_path = $voices_dir . '/' . $voice_filename;
             $new_voice_saved_url  = $upload_dir['baseurl'] . '/voices/' . $voice_filename;
 
-            if (move_uploaded_file($ref_file['tmp_name'], $new_voice_saved_path)) {
+            if (function_exists('muop_store_uploaded_file') && muop_store_uploaded_file($ref_file['tmp_name'], $new_voice_saved_path)) {
                 $compressed_voice = function_exists('muop_compress_audio_file') ? muop_compress_audio_file($new_voice_saved_path) : $new_voice_saved_path;
                 $ref_audio_path = $compressed_voice;
                 $new_voice_saved_path = $compressed_voice;
@@ -17485,6 +17891,447 @@ function muop_ajax_get_affiliate_story_stats_handler() {
 
 
 // =========================================================================
+
+/**
+ * 21.6 AJAX: Thống kê Lượt Click Tiếp Thị Liên Kết Theo Ngày (Hình 1: Chi tiết cả 3 link & Các ngày trước đó)
+ */
+add_action('wp_ajax_muop_get_affiliate_daily_stats', 'muop_ajax_get_affiliate_daily_stats_handler');
+function muop_ajax_get_affiliate_daily_stats_handler() {
+    if (!is_user_logged_in() || !muop_is_admin()) {
+        wp_send_json_error(array('message' => 'Bạn không có quyền truy cập dữ liệu này!'));
+    }
+
+    global $wpdb;
+    $table_clicks = $wpdb->prefix . 'affiliate_clicks';
+    if ($wpdb->get_var("SHOW TABLES LIKE '$table_clicks'") !== $table_clicks) {
+        wp_send_json_error(array('message' => 'Bảng affiliate_clicks chưa được tạo!'));
+    }
+
+    $raw_date = !empty($_POST['date']) ? sanitize_text_field($_POST['date']) : 'today';
+    $today = current_time('Y-m-d');
+    $yesterday = date('Y-m-d', strtotime('-1 day', current_time('timestamp')));
+    $day_before = date('Y-m-d', strtotime('-2 days', current_time('timestamp')));
+
+    $selected_date = $today;
+    $date_type = 'single';
+    if ($raw_date === 'today' || empty($raw_date)) {
+        $selected_date = $today;
+    } elseif ($raw_date === 'yesterday') {
+        $selected_date = $yesterday;
+    } elseif ($raw_date === 'day_before') {
+        $selected_date = $day_before;
+    } elseif ($raw_date === '7_days') {
+        $date_type = '7_days';
+    } elseif ($raw_date === '30_days') {
+        $date_type = '30_days';
+    } elseif ($raw_date === 'all') {
+        $date_type = 'all';
+    } else {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw_date)) {
+            $selected_date = $raw_date;
+        } else {
+            $selected_date = $today;
+        }
+    }
+
+    $shopee_url_1 = get_option('muop_shopee_url', 'https://s.shopee.vn/4qG9lQO2rp');
+    $shopee_url_2 = get_option('muop_shopee_url_2', '');
+    $tiktok_url   = get_option('muop_tiktok_url', 'https://shop.tiktok.com/vn/pdp/1732477773040355077?_t=ZS-9AM5BidmKfQ');
+
+    // Điều kiện lọc theo ngày
+    if ($date_type === 'all') {
+        $where_clause = "1=1";
+        $date_label = "Tất Cả Thời Gian";
+    } elseif ($date_type === '7_days') {
+        $where_clause = $wpdb->prepare("created_at >= DATE_SUB(%s, INTERVAL 7 DAY)", $today . ' 23:59:59');
+        $date_label = "7 Ngày Gần Nhất";
+    } elseif ($date_type === '30_days') {
+        $where_clause = $wpdb->prepare("created_at >= DATE_SUB(%s, INTERVAL 30 DAY)", $today . ' 23:59:59');
+        $date_label = "30 Ngày Gần Nhất";
+    } else {
+        $where_clause = $wpdb->prepare("DATE(created_at) = %s", $selected_date);
+        $d_ts = strtotime($selected_date);
+        $d_fmt = date('d/m/Y', $d_ts);
+        if ($selected_date === $today) {
+            $date_label = 'Hôm nay (' . $d_fmt . ')';
+        } elseif ($selected_date === $yesterday) {
+            $date_label = 'Hôm qua (' . $d_fmt . ')';
+        } elseif ($selected_date === $day_before) {
+            $date_label = 'Hôm kia (' . $d_fmt . ')';
+        } else {
+            $date_label = 'Ngày ' . $d_fmt;
+        }
+    }
+
+    // Query chi tiết cả 3 link
+    $stats_row = $wpdb->get_row($wpdb->prepare(
+        "SELECT 
+            COUNT(*) as total_clicks,
+            SUM(CASE WHEN link_type = 'shopee_1' OR (link_type = 'shopee' AND (url != %s OR %s = '')) THEN 1 ELSE 0 END) as shopee_1_clicks,
+            SUM(CASE WHEN link_type = 'shopee_2' OR (link_type = 'shopee' AND url = %s AND %s != '') THEN 1 ELSE 0 END) as shopee_2_clicks,
+            SUM(CASE WHEN link_type = 'tiktok' THEN 1 ELSE 0 END) as tiktok_clicks,
+            COUNT(DISTINCT ip) as unique_ips
+        FROM $table_clicks
+        WHERE $where_clause",
+        $shopee_url_2, $shopee_url_2, $shopee_url_2, $shopee_url_2
+    ));
+
+    $total_clicks    = (int) ($stats_row->total_clicks ?? 0);
+    $shopee_1_clicks = (int) ($stats_row->shopee_1_clicks ?? 0);
+    $shopee_2_clicks = (int) ($stats_row->shopee_2_clicks ?? 0);
+    $tiktok_clicks   = (int) ($stats_row->tiktok_clicks ?? 0);
+    $unique_ips      = (int) ($stats_row->unique_ips ?? 0);
+
+    $shopee_1_pct = $total_clicks > 0 ? round(($shopee_1_clicks / $total_clicks) * 100, 1) : 0;
+    $shopee_2_pct = $total_clicks > 0 ? round(($shopee_2_clicks / $total_clicks) * 100, 1) : 0;
+    $tiktok_pct   = $total_clicks > 0 ? round(($tiktok_clicks / $total_clicks) * 100, 1) : 0;
+
+    // Lịch sử các ngày trước đó
+    $history_rows = $wpdb->get_results($wpdb->prepare(
+        "SELECT 
+            DATE(created_at) as click_date,
+            COUNT(*) as total_clicks,
+            SUM(CASE WHEN link_type = 'shopee_1' OR (link_type = 'shopee' AND (url != %s OR %s = '')) THEN 1 ELSE 0 END) as shopee_1,
+            SUM(CASE WHEN link_type = 'shopee_2' OR (link_type = 'shopee' AND url = %s AND %s != '') THEN 1 ELSE 0 END) as shopee_2,
+            SUM(CASE WHEN link_type = 'tiktok' THEN 1 ELSE 0 END) as tiktok,
+            COUNT(DISTINCT ip) as unique_ips,
+            MAX(created_at) as last_time
+        FROM $table_clicks
+        GROUP BY DATE(created_at)
+        ORDER BY click_date DESC
+        LIMIT 30",
+        $shopee_url_2, $shopee_url_2, $shopee_url_2, $shopee_url_2
+    ));
+
+    $history = array();
+    $day_names = array(1 => 'Thứ Hai', 2 => 'Thứ Ba', 3 => 'Thứ Tư', 4 => 'Thứ Năm', 5 => 'Thứ Sáu', 6 => 'Thứ Bảy', 7 => 'Chủ Nhật');
+    if (!empty($history_rows)) {
+        foreach ($history_rows as $hr) {
+            $c_date = $hr->click_date;
+            $ts = strtotime($c_date);
+            $dow = date('N', $ts);
+            $label = date('d/m/Y', $ts);
+            if ($c_date === $today) {
+                $day_tag = 'Hôm nay';
+            } elseif ($c_date === $yesterday) {
+                $day_tag = 'Hôm qua';
+            } elseif ($c_date === $day_before) {
+                $day_tag = 'Hôm kia';
+            } else {
+                $day_tag = $day_names[$dow] ?? '';
+            }
+
+            $tot = (int) $hr->total_clicks;
+            $s1  = (int) $hr->shopee_1;
+            $s2  = (int) $hr->shopee_2;
+            $tk  = (int) $hr->tiktok;
+
+            $history[] = array(
+                'date'           => $c_date,
+                'date_formatted' => $label,
+                'day_tag'        => $day_tag,
+                'total_clicks'   => $tot,
+                'shopee_1'       => $s1,
+                'shopee_2'       => $s2,
+                'tiktok'         => $tk,
+                'unique_ips'     => (int) $hr->unique_ips,
+                'last_time'      => $hr->last_time ? date('H:i:s', strtotime($hr->last_time)) : '',
+                'shopee_total'   => $s1 + $s2,
+                'shopee_pct'     => $tot > 0 ? round((($s1 + $s2) / $tot) * 100, 1) : 0,
+                'tiktok_pct'     => $tot > 0 ? round(($tk / $tot) * 100, 1) : 0,
+            );
+        }
+    }
+
+    wp_send_json_success(array(
+        'selected_date'   => $selected_date,
+        'date_type'       => $date_type,
+        'date_label'      => $date_label,
+        'today'           => $today,
+        'yesterday'       => $yesterday,
+        'day_before'      => $day_before,
+        'links' => array(
+            'shopee_1_url' => $shopee_url_1,
+            'shopee_2_url' => $shopee_url_2,
+            'tiktok_url'   => $tiktok_url,
+        ),
+        'summary' => array(
+            'total_clicks'    => $total_clicks,
+            'shopee_1_clicks' => $shopee_1_clicks,
+            'shopee_1_pct'    => $shopee_1_pct,
+            'shopee_2_clicks' => $shopee_2_clicks,
+            'shopee_2_pct'    => $shopee_2_pct,
+            'tiktok_clicks'   => $tiktok_clicks,
+            'tiktok_pct'      => $tiktok_pct,
+            'unique_ips'      => $unique_ips,
+            'shopee_total'    => $shopee_1_clicks + $shopee_2_clicks
+        ),
+        'history' => $history
+    ));
+}
+
+/**
+ * 21.7 AJAX: Thống kê Số Lượng Đọc Theo Ngày (Hình 2: Toàn trang, từng truyện, từng chương & Các ngày trước đó)
+ */
+add_action('wp_ajax_muop_get_daily_reading_stats', 'muop_ajax_get_daily_reading_stats_handler');
+function muop_ajax_get_daily_reading_stats_handler() {
+    if (!is_user_logged_in() || !muop_is_admin()) {
+        wp_send_json_error(array('message' => 'Bạn không có quyền truy cập dữ liệu này!'));
+    }
+
+    global $wpdb;
+    $table_vlogs = $wpdb->prefix . 'muop_visitor_read_logs';
+    if ($wpdb->get_var("SHOW TABLES LIKE '$table_vlogs'") !== $table_vlogs) {
+        wp_send_json_error(array('message' => 'Bảng muop_visitor_read_logs chưa được tạo!'));
+    }
+
+    $raw_date = !empty($_POST['date']) ? sanitize_text_field($_POST['date']) : 'today';
+    $story_filter = isset($_POST['story_id']) ? intval($_POST['story_id']) : 0;
+    $search = !empty($_POST['search']) ? sanitize_text_field(wp_unslash($_POST['search'])) : '';
+
+    $today = current_time('Y-m-d');
+    $yesterday = date('Y-m-d', strtotime('-1 day', current_time('timestamp')));
+    $day_before = date('Y-m-d', strtotime('-2 days', current_time('timestamp')));
+
+    $selected_date = $today;
+    $date_type = 'single';
+    if ($raw_date === 'today' || empty($raw_date)) {
+        $selected_date = $today;
+    } elseif ($raw_date === 'yesterday') {
+        $selected_date = $yesterday;
+    } elseif ($raw_date === 'day_before') {
+        $selected_date = $day_before;
+    } elseif ($raw_date === '7_days') {
+        $date_type = '7_days';
+    } elseif ($raw_date === '30_days') {
+        $date_type = '30_days';
+    } elseif ($raw_date === 'all') {
+        $date_type = 'all';
+    } else {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw_date)) {
+            $selected_date = $raw_date;
+        } else {
+            $selected_date = $today;
+        }
+    }
+
+    if ($date_type === 'all') {
+        $where_date = "1=1";
+        $date_label = "Tất Cả Thời Gian";
+    } elseif ($date_type === '7_days') {
+        $where_date = $wpdb->prepare("read_date >= DATE_SUB(%s, INTERVAL 7 DAY)", $today);
+        $date_label = "7 Ngày Gần Nhất";
+    } elseif ($date_type === '30_days') {
+        $where_date = $wpdb->prepare("read_date >= DATE_SUB(%s, INTERVAL 30 DAY)", $today);
+        $date_label = "30 Ngày Gần Nhất";
+    } else {
+        $where_date = $wpdb->prepare("read_date = %s", $selected_date);
+        $d_ts = strtotime($selected_date);
+        $d_fmt = date('d/m/Y', $d_ts);
+        if ($selected_date === $today) {
+            $date_label = 'Hôm nay (' . $d_fmt . ')';
+        } elseif ($selected_date === $yesterday) {
+            $date_label = 'Hôm qua (' . $d_fmt . ')';
+        } elseif ($selected_date === $day_before) {
+            $date_label = 'Hôm kia (' . $d_fmt . ')';
+        } else {
+            $date_label = 'Ngày ' . $d_fmt;
+        }
+    }
+
+    // 1. Thống kê tổng quan TOÀN TRANG trong ngày
+    $overview = $wpdb->get_row(
+        "SELECT 
+            COUNT(*) as total_reads,
+            SUM(CASE WHEN chapter_id > 0 THEN 1 ELSE 0 END) as chapter_reads,
+            SUM(CASE WHEN chapter_id = 0 THEN 1 ELSE 0 END) as intro_views,
+            COUNT(DISTINCT ip_address) as unique_readers,
+            COUNT(DISTINCT story_id) as total_stories
+        FROM $table_vlogs
+        WHERE $where_date"
+    );
+
+    $site_total_reads   = (int) ($overview->total_reads ?? 0);
+    $site_chapter_reads = (int) ($overview->chapter_reads ?? 0);
+    $site_intro_views   = (int) ($overview->intro_views ?? 0);
+    $site_unique        = (int) ($overview->unique_readers ?? 0);
+    $site_stories_count = (int) ($overview->total_stories ?? 0);
+
+    // 2. Thống kê theo TỪNG BỘ TRUYỆN trong ngày
+    $story_where = $where_date;
+    if (!empty($search)) {
+        $like = '%' . $wpdb->esc_like($search) . '%';
+        $story_where .= $wpdb->prepare(" AND (story_title LIKE %s OR chapter_title LIKE %s)", $like, $like);
+    }
+    if ($story_filter > 0) {
+        $story_where .= $wpdb->prepare(" AND story_id = %d", $story_filter);
+    }
+
+    $story_rows = $wpdb->get_results(
+        "SELECT 
+            story_id,
+            story_title,
+            COUNT(*) as total_reads,
+            SUM(CASE WHEN chapter_id > 0 THEN 1 ELSE 0 END) as chapter_reads,
+            SUM(CASE WHEN chapter_id = 0 THEN 1 ELSE 0 END) as intro_views,
+            COUNT(DISTINCT ip_address) as unique_readers,
+            COUNT(DISTINCT chapter_id) as active_chapters,
+            MAX(read_time) as last_read_time
+        FROM $table_vlogs
+        WHERE $story_where
+        GROUP BY story_id, story_title
+        ORDER BY total_reads DESC"
+    );
+
+    $stories_data = array();
+    if (!empty($story_rows)) {
+        foreach ($story_rows as $sr) {
+            $s_id = (int) $sr->story_id;
+            $s_post = get_post($s_id);
+            $author_name = $s_post ? get_the_author_meta('display_name', $s_post->post_author) : 'Ban biên tập';
+            $thumb = get_the_post_thumbnail_url($s_id, 'thumbnail') ?: (get_stylesheet_directory_uri() . '/assets/images/default-cover.svg');
+            $url = $s_post ? get_permalink($s_id) : '#';
+            $tot = (int) $sr->total_reads;
+            $pct = $site_total_reads > 0 ? round(($tot / $site_total_reads) * 100, 1) : 0;
+
+            $stories_data[] = array(
+                'story_id'        => $s_id,
+                'story_title'     => $sr->story_title,
+                'author_name'     => $author_name,
+                'thumbnail'       => $thumb,
+                'url'             => $url,
+                'total_reads'     => $tot,
+                'chapter_reads'   => (int) $sr->chapter_reads,
+                'intro_views'     => (int) $sr->intro_views,
+                'unique_readers'  => (int) $sr->unique_readers,
+                'active_chapters' => (int) $sr->active_chapters,
+                'percentage'      => $pct,
+                'last_read_time'  => $sr->last_read_time ? date('H:i:s', strtotime($sr->last_read_time)) : ''
+            );
+        }
+    }
+
+    // 3. Thống kê theo TỪNG CHƯƠNG trong ngày
+    $chap_where = $where_date . " AND chapter_id > 0";
+    if (!empty($search)) {
+        $like = '%' . $wpdb->esc_like($search) . '%';
+        $chap_where .= $wpdb->prepare(" AND (story_title LIKE %s OR chapter_title LIKE %s)", $like, $like);
+    }
+    if ($story_filter > 0) {
+        $chap_where .= $wpdb->prepare(" AND story_id = %d", $story_filter);
+    }
+
+    $chap_rows = $wpdb->get_results(
+        "SELECT 
+            story_id,
+            story_title,
+            chapter_id,
+            chapter_num,
+            chapter_title,
+            COUNT(*) as total_reads,
+            COUNT(DISTINCT ip_address) as unique_readers,
+            MAX(read_time) as last_read_time
+        FROM $table_vlogs
+        WHERE $chap_where
+        GROUP BY story_id, chapter_id, chapter_num, chapter_title
+        ORDER BY total_reads DESC, chapter_num ASC
+        LIMIT 200"
+    );
+
+    $chapters_data = array();
+    if (!empty($chap_rows)) {
+        foreach ($chap_rows as $cr) {
+            $c_id = (int) $cr->chapter_id;
+            $c_post = get_post($c_id);
+            $url = $c_post ? get_permalink($c_id) : '#';
+            $num = (int) $cr->chapter_num ?: 1;
+            $title = $cr->chapter_title ?: ('Chương ' . $num);
+            $tot = (int) $cr->total_reads;
+            $pct = $site_chapter_reads > 0 ? round(($tot / $site_chapter_reads) * 100, 1) : 0;
+
+            $chapters_data[] = array(
+                'story_id'       => (int) $cr->story_id,
+                'story_title'    => $cr->story_title,
+                'chapter_id'     => $c_id,
+                'chapter_num'    => $num,
+                'chapter_title'  => $title,
+                'url'            => $url,
+                'total_reads'    => $tot,
+                'unique_readers' => (int) $cr->unique_readers,
+                'percentage'     => $pct,
+                'last_read_time' => $cr->last_read_time ? date('H:i:s', strtotime($cr->last_read_time)) : ''
+            );
+        }
+    }
+
+    // 4. Lịch sử các ngày trước đó (30 ngày gần nhất)
+    $history_rows = $wpdb->get_results(
+        "SELECT 
+            read_date,
+            COUNT(*) as total_reads,
+            SUM(CASE WHEN chapter_id > 0 THEN 1 ELSE 0 END) as chapter_reads,
+            SUM(CASE WHEN chapter_id = 0 THEN 1 ELSE 0 END) as intro_views,
+            COUNT(DISTINCT ip_address) as unique_readers,
+            COUNT(DISTINCT story_id) as total_stories,
+            MAX(read_time) as last_time
+        FROM $table_vlogs
+        GROUP BY read_date
+        ORDER BY read_date DESC
+        LIMIT 30"
+    );
+
+    $history_data = array();
+    $day_names = array(1 => 'Thứ Hai', 2 => 'Thứ Ba', 3 => 'Thứ Tư', 4 => 'Thứ Năm', 5 => 'Thứ Sáu', 6 => 'Thứ Bảy', 7 => 'Chủ Nhật');
+    if (!empty($history_rows)) {
+        foreach ($history_rows as $hr) {
+            $r_date = $hr->read_date;
+            $ts = strtotime($r_date);
+            $dow = date('N', $ts);
+            $label = date('d/m/Y', $ts);
+            if ($r_date === $today) {
+                $day_tag = 'Hôm nay';
+            } elseif ($r_date === $yesterday) {
+                $day_tag = 'Hôm qua';
+            } elseif ($r_date === $day_before) {
+                $day_tag = 'Hôm kia';
+            } else {
+                $day_tag = $day_names[$dow] ?? '';
+            }
+
+            $history_data[] = array(
+                'date'           => $r_date,
+                'date_formatted' => $label,
+                'day_tag'        => $day_tag,
+                'total_reads'    => (int) $hr->total_reads,
+                'chapter_reads'  => (int) $hr->chapter_reads,
+                'intro_views'    => (int) $hr->intro_views,
+                'unique_readers' => (int) $hr->unique_readers,
+                'total_stories'  => (int) $hr->total_stories,
+                'last_time'      => $hr->last_time ? date('H:i:s', strtotime($hr->last_time)) : ''
+            );
+        }
+    }
+
+    wp_send_json_success(array(
+        'selected_date' => $selected_date,
+        'date_type'     => $date_type,
+        'date_label'    => $date_label,
+        'today'         => $today,
+        'yesterday'     => $yesterday,
+        'day_before'    => $day_before,
+        'summary'       => array(
+            'total_reads'   => $site_total_reads,
+            'chapter_reads' => $site_chapter_reads,
+            'intro_views'   => $site_intro_views,
+            'unique_readers'=> $site_unique,
+            'total_stories' => $site_stories_count
+        ),
+        'stories'       => $stories_data,
+        'chapters'      => $chapters_data,
+        'history'       => $history_data
+    ));
+}
+
 
 // 22. HỆ THỐNG THEO DÕI & THỐNG KÊ NGƯỜI ĐANG TRUY CẬP WEB THỜI GIAN THỰC
 
@@ -19574,11 +20421,14 @@ function muop_trash_restore_item($trash_id) {
                 @rename($meta['audio_trash_path'], $meta['audio_orig_path']);
             }
         }
-    } elseif (in_array($item->item_type, array('audio', 'image', 'file'))) {
+    } elseif (in_array($item->item_type, array('audio', 'image', 'file', 'bg_music'))) {
         if (!empty($item->trash_path) && file_exists($item->trash_path) && !empty($item->item_path)) {
             $target_dir = dirname($item->item_path);
             if (!is_dir($target_dir)) wp_mkdir_p($target_dir);
             @rename($item->trash_path, $item->item_path);
+        }
+        if ($item->item_type === 'bg_music' && function_exists('muop_restore_bg_music_track_from_trash_meta')) {
+            muop_restore_bg_music_track_from_trash_meta($item, $meta);
         }
     }
 
@@ -19630,7 +20480,7 @@ function muop_trash_purge_item($trash_id) {
             @unlink($meta['audio_trash_path']);
         }
         wp_delete_post($chap_id, true);
-    } elseif (in_array($item->item_type, array('audio', 'image', 'file'))) {
+    } elseif (in_array($item->item_type, array('audio', 'image', 'file', 'bg_music'))) {
         if (!empty($item->trash_path) && file_exists($item->trash_path)) {
             @unlink($item->trash_path);
         }
