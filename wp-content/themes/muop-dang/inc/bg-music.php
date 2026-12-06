@@ -1007,7 +1007,7 @@ function muop_render_admin_home_marquee_panel() {
     }
     $m = muop_get_home_marquee_settings();
     ?>
-    <div class="muop-bg-music-panel" id="muopHomeMarqueeAdminPanel" style="max-width: 760px;">
+    <div class="muop-bg-music-panel" id="muopHomeMarqueeAdminPanel" style="width: 100%; max-width: 100%;">
         <div class="muop-bg-music-header">
             <div class="muop-bg-music-icon" style="background: linear-gradient(135deg, #dcfce7, #bbf7d0); color: #15803d;">
                 <i class="fa-solid fa-bullhorn"></i>

@@ -4611,9 +4611,9 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                      TAB 8B: CÀI ĐẶT TRANG WEB (HIỆU ỨNG MÙA LỄ, NHẠC NỀN, CHỮ CHẠY)
                      ================================================================= -->
                 <section id="admTabSiteSettings" class="dash-tab-pane">
-                    <div class="site-settings-subtabs" id="siteSettingsSubtabs" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; padding: 6px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; max-width: 960px;">
+                    <div class="site-settings-subtabs" id="siteSettingsSubtabs" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; padding: 6px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; width: 100%; max-width: 100%;">
                         <button type="button" class="site-settings-subtab-btn active" data-subtab="subTabSiteEffects" style="display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 9px; border: none; cursor: pointer; font-size: 13.5px; font-weight: 700; background: var(--primary-green); color: #ffffff; transition: all 0.2s;">
-                            <i class="fa-solid fa-wand-magic-sparkles"></i> Hiệu ứng mùa lễ
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Hiệu ứng sự kiện
                         </button>
                         <button type="button" class="site-settings-subtab-btn" data-subtab="subTabSiteBgMusic" style="display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 9px; border: none; cursor: pointer; font-size: 13.5px; font-weight: 600; background: transparent; color: var(--text-main); transition: all 0.2s;">
                             <i class="fa-solid fa-music" style="color: #ec4899;"></i> Nhạc nền web

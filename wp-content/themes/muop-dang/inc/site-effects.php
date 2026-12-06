@@ -442,15 +442,15 @@ function muop_render_admin_site_settings_panel() {
     $today_vn = current_time('d/m/Y');
     $year_now = (int) current_time('Y');
     ?>
-    <div class="muop-bg-music-panel" id="muopSiteSettingsPanel" style="max-width: 960px;">
+    <div class="muop-bg-music-panel" id="muopSiteSettingsPanel" style="width: 100%; max-width: 100%;">
         <div class="muop-bg-music-header">
             <div class="muop-bg-music-icon" style="background: linear-gradient(135deg, #fdf0f4, #fce4ec); color: var(--primary-green, #c85a7c);">
                 <i class="fa-solid fa-sliders"></i>
             </div>
             <div style="flex: 1;">
-                <h3 class="muop-bg-music-title">Cài Đặt Trang Web — Hiệu Ứng Mùa Lễ & Trang Trí</h3>
+                <h3 class="muop-bg-music-title">Cài Đặt Trang Web — Hiệu Ứng Sự Kiện & Trang Trí</h3>
                 <p class="muop-bg-music-subtitle">
-                    Bật/tắt hiệu ứng rơi toàn trang, chọn chủ đề theo dịp lễ (Giáng Sinh, Tết Nguyên Đán, Valentine, Lễ Việt Nam, Trung Thu, Hoa Đào...) hoặc hẹn lịch tự động lặp lại mỗi năm.
+                    Bật/tắt hiệu ứng rơi toàn trang, chọn chủ đề theo dịp sự kiện (Giáng Sinh, Tết Nguyên Đán, Valentine, Lễ Việt Nam, Trung Thu, Hoa Đào...) hoặc hẹn lịch tự động lặp lại mỗi năm.
                 </p>
             </div>
         </div>
@@ -484,12 +484,12 @@ function muop_render_admin_site_settings_panel() {
                 <div style="display: flex; flex-wrap: wrap; gap: 18px; align-items: center; justify-content: space-between; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px dashed var(--border-color);">
                     <label style="display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-weight: 700; font-size: 14.5px; color: var(--text-main);">
                         <input type="checkbox" id="seEnabledInput" <?php checked($settings['enabled']); ?> style="width: 18px; height: 18px; accent-color: var(--primary-green);" />
-                        <span>Bật hiệu ứng mùa lễ trên toàn trang web</span>
+                        <span>Bật hiệu ứng sự kiện trên toàn trang web</span>
                     </label>
 
                     <label style="display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 600; font-size: 13.5px; color: var(--text-main);">
                         <input type="checkbox" id="seShowSectionIconInput" <?php checked($settings['show_section_icon']); ?> style="width: 16px; height: 16px; accent-color: var(--primary-green);" />
-                        <span>Hiển thị icon theo mùa ở tiêu đề mục truyện</span>
+                        <span>Hiển thị icon theo sự kiện ở tiêu đề mục truyện</span>
                     </label>
                 </div>
 
@@ -500,15 +500,15 @@ function muop_render_admin_site_settings_panel() {
                         <label class="se-mode-card" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--border-color); background: var(--bg-card); cursor: pointer;">
                             <input type="radio" name="se_mode" value="manual" <?php checked($settings['mode'], 'manual'); ?> style="margin-top: 3px; accent-color: var(--primary-green);" />
                             <div>
-                                <div style="font-weight: 700; font-size: 13.5px;">Bật thủ công theo mùa</div>
+                                <div style="font-weight: 700; font-size: 13.5px;">Bật thủ công theo sự kiện</div>
                                 <div style="font-size: 12px; color: var(--text-muted);">Chạy ngay lập tức hiệu ứng bạn chọn bên dưới cho đến khi tắt.</div>
                             </div>
                         </label>
                         <label class="se-mode-card" style="display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border-radius: 10px; border: 1.5px solid var(--border-color); background: var(--bg-card); cursor: pointer;">
                             <input type="radio" name="se_mode" value="schedule" <?php checked($settings['mode'], 'schedule'); ?> style="margin-top: 3px; accent-color: var(--primary-green);" />
                             <div>
-                                <div style="font-weight: 700; font-size: 13.5px;">Tự động hẹn giờ theo lịch mùa lễ</div>
-                                <div style="font-size: 12px; color: var(--text-muted);">Tự bật đúng dịp lễ và tự tắt khi hết lễ, hỗ trợ lặp lại hàng năm.</div>
+                                <div style="font-weight: 700; font-size: 13.5px;">Tự động hẹn giờ theo lịch sự kiện</div>
+                                <div style="font-size: 12px; color: var(--text-muted);">Tự bật đúng dịp lễ/sự kiện và tự tắt khi kết thúc, hỗ trợ lặp lại hàng năm.</div>
                             </div>
                         </label>
                     </div>
@@ -517,7 +517,7 @@ function muop_render_admin_site_settings_panel() {
                 <!-- Tùy chỉnh chủ đề (khi bật thủ công) + Mật độ & Tốc độ -->
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px;">
                     <div id="seManualThemeWrap">
-                        <label class="form-label" style="font-weight: 600;">Chủ đề mùa lễ (Chế độ thủ công)</label>
+                        <label class="form-label" style="font-weight: 600;">Chủ đề sự kiện (Chế độ thủ công)</label>
                         <select id="seActiveThemeInput" class="form-input" style="width: 100%;">
                             <?php foreach ($themes as $key => $t) : ?>
                                 <option value="<?php echo esc_attr($key); ?>" <?php selected($settings['active_theme'], $key); ?>>
@@ -552,14 +552,14 @@ function muop_render_admin_site_settings_panel() {
                 <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
                     <div>
                         <h4 style="margin: 0; font-size: 15px; font-weight: 700; color: var(--text-main);">
-                            <i class="fa-regular fa-calendar-check" style="color: var(--primary-green);"></i> Lịch Hẹn Giờ Theo Mùa Lễ
+                            <i class="fa-regular fa-calendar-check" style="color: var(--primary-green);"></i> Lịch Hẹn Giờ Theo Sự Kiện
                         </h4>
                         <p style="margin: 3px 0 0; font-size: 12.5px; color: var(--text-muted);">
                             Dùng khi chọn <strong>Tự động hẹn giờ</strong>. Tích <em>"Lặp lại mỗi năm"</em> để sang năm sau tự động chạy lại đúng ngày/tháng.
                         </p>
                     </div>
                     <button type="button" class="btn btn-secondary" id="btnAddSiteEffectSchedule" style="padding: 7px 14px; font-size: 13px;">
-                        <i class="fa-solid fa-plus"></i> Thêm lịch mùa lễ
+                        <i class="fa-solid fa-plus"></i> Thêm lịch sự kiện
                     </button>
                 </div>
 
@@ -694,9 +694,15 @@ function muop_render_admin_site_settings_panel() {
             alertBox.textContent = msg;
         }
 
+        var fallbackAjaxUrl  = <?php echo wp_json_encode(wp_make_link_relative(admin_url('admin-ajax.php'))); ?>;
+        var fallbackNonce    = <?php echo wp_json_encode(wp_create_nonce('muop_ajax_nonce')); ?>;
+
         form.addEventListener('submit', function(e) {
             e.preventDefault();
-            if (!window.muopAjax || !window.muopAjax.ajaxUrl) return;
+            var ajaxUrl = (typeof window.getSafeAjaxUrl === 'function' && window.getSafeAjaxUrl())
+                || (window.muopConfig && window.muopConfig.ajaxUrl)
+                || fallbackAjaxUrl;
+            var nonce = (window.muopConfig && window.muopConfig.nonce) || fallbackNonce;
 
             var schedules = [];
             tbody.querySelectorAll('.se-schedule-row').forEach(function(row, idx) {
@@ -717,7 +723,7 @@ function muop_render_admin_site_settings_panel() {
             var modeEl = form.querySelector('input[name="se_mode"]:checked');
             var fd = new FormData();
             fd.append('action', 'muop_admin_save_site_effects');
-            fd.append('nonce', window.muopAjax.nonce || '');
+            fd.append('nonce', nonce);
             fd.append('enabled', document.getElementById('seEnabledInput').checked ? '1' : '0');
             fd.append('show_section_icon', document.getElementById('seShowSectionIconInput').checked ? '1' : '0');
             fd.append('mode', modeEl ? modeEl.value : 'manual');
@@ -730,7 +736,7 @@ function muop_render_admin_site_settings_panel() {
             saveBtn.disabled = true;
             saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...';
 
-            fetch(window.muopAjax.ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
+            fetch(ajaxUrl, { method: 'POST', body: fd, credentials: 'same-origin' })
                 .then(function(r) { return r.json(); })
                 .then(function(res) {
                     if (res && res.success) {
