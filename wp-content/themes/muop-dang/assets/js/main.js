@@ -7668,6 +7668,67 @@
         const $activeBtn = isDraft ? $btnDraft : $btnPublish;
         const origBtnText = $activeBtn.html();
 
+        const promptAutoFixSensitiveWords = (wordsArray, totalMatches) => {
+          const uniqueWords = Array.from(new Set((wordsArray || []).filter(Boolean)));
+          const previewItems = uniqueWords.slice(0, 6).map((w) => {
+            const safeW = SensitiveWordModerator.escapeHtml(w);
+            const fixedW = SensitiveWordModerator.escapeHtml(SensitiveWordModerator.obfuscate(w, '.'));
+            return `<span style="display:inline-block;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:2px 8px;border-radius:6px;margin:2px;font-size:12.5px;"><strong>${safeW}</strong> → <strong style="color:#15803d;">${fixedW}</strong></span>`;
+          }).join('');
+          const moreNote = uniqueWords.length > 6 ? `<span style="font-size:12px;color:var(--text-muted);margin-left:4px;">(+${uniqueWords.length - 6} từ khác)</span>` : '';
+          const matchNote = totalMatches ? ` (${totalMatches} vị trí)` : '';
+
+          const confirmHtml =
+            `Phát hiện <strong>${uniqueWords.length} từ ngữ nhạy cảm</strong>${matchNote} trong chương truyện:<br>` +
+            `<div style="margin:10px 0 8px;line-height:1.8;">${previewItems}${moreNote}</div>` +
+            `<span style="font-size:13.5px;">Bạn có muốn hệ thống <strong>tự động thêm dấu chấm (.)</strong> vào giữa các chữ cái của các từ này và tiếp tục đăng chương luôn không?</span>`;
+
+          muopConfirm(
+            confirmHtml,
+            () => {
+              const $titleEl = $('#quickAddChapterTitle');
+              const $contentEl = $('#quickAddChapterContent');
+              const resTitle = SensitiveWordModerator.autoObfuscateText($titleEl.val() || '', uniqueWords, '.');
+              const resContent = SensitiveWordModerator.autoObfuscateText($contentEl.val() || '', uniqueWords, '.');
+              $titleEl.val(resTitle.text);
+              $contentEl.val(resContent.text).trigger('input');
+
+              const totalFixed = (resTitle.replacedCount || 0) + (resContent.replacedCount || 0);
+              $('#quickAddChapterAlert')
+                .removeClass('alert-error')
+                .addClass('alert-success')
+                .text(`Đã tự động sửa ${totalFixed || uniqueWords.length} vị trí từ nhạy cảm! Đang tiến hành đăng chương...`)
+                .fadeIn();
+
+              $form.trigger('submit');
+            },
+            () => {
+              $('#quickAddChapterAlert')
+                .removeClass('alert-success')
+                .addClass('alert-error')
+                .text(`Nội dung chứa ${uniqueWords.length} từ ngữ nhạy cảm (${uniqueWords.slice(0, 5).join(', ')}${uniqueWords.length > 5 ? '...' : ''}). Vui lòng rà soát và thay thế trước khi đăng chương!`)
+                .fadeIn();
+            },
+            {
+              title: 'Phát hiện từ ngữ nhạy cảm',
+              confirmText: 'Có, tự sửa luôn',
+              cancelText: 'Không, để tôi tự sửa',
+              maxWidth: '500px'
+            }
+          );
+        };
+
+        // Kiểm tra từ nhạy cảm trước khi xuất bản (không áp dụng cho lưu nháp)
+        if (!isDraft && typeof SensitiveWordModerator !== 'undefined') {
+          const fullText = ($('#quickAddChapterTitle').val() || '') + '\n' + ($('#quickAddChapterContent').val() || '');
+          const scanResult = SensitiveWordModerator.quickScan(fullText);
+          if (scanResult.foundMap.size > 0) {
+            const detectedWords = Array.from(scanResult.foundMap.values()).map((item) => item.sample);
+            promptAutoFixSensitiveWords(detectedWords, scanResult.totalMatches);
+            return;
+          }
+        }
+
         $activeBtn.prop('disabled', true).html('<i class="fa-solid fa-spinner fa-spin"></i> Đang lưu...');
         if (!isDraft) $btnDraft.prop('disabled', true);
         else $btnPublish.prop('disabled', true);
@@ -7703,6 +7764,10 @@
                 muopAlert(successMsg, 'success');
               }, 600);
             } else {
+              if (!isDraft && res && res.data && Array.isArray(res.data.sensitive_words) && res.data.sensitive_words.length > 0 && typeof SensitiveWordModerator !== 'undefined') {
+                promptAutoFixSensitiveWords(res.data.sensitive_words, 0);
+                return;
+              }
               const errMsg = getAjaxMsg(res, 'Không thể thêm chương. Vui lòng thử lại!');
               $('#quickAddChapterAlert').removeClass('alert-success').addClass('alert-error').text(errMsg).fadeIn();
             }
@@ -9798,6 +9863,38 @@
     obfuscate(word, delim) {
       if (!word) return '';
       return word.split(/\s+/).map(part => Array.from(part).join(delim)).join(' ');
+    },
+
+    autoObfuscateText(rawText, wordsList, delim = '.') {
+      if (!rawText) return { text: '', replacedCount: 0 };
+      const text = rawText.normalize('NFC');
+      const sourceWords = (Array.isArray(wordsList) && wordsList.length > 0) ? wordsList : this.dictionary;
+      const sortedWords = [...sourceWords]
+        .map(w => (w || '').normalize('NFC').trim())
+        .filter(w => w.length > 0)
+        .sort((a, b) => b.length - a.length);
+
+      if (!sortedWords.length) return { text, replacedCount: 0 };
+
+      const pattern = sortedWords.map(w => this.escapeRegex(w)).join('|');
+      let replacedCount = 0;
+      let result = text;
+
+      try {
+        const regex = new RegExp('(?<![\\p{L}\\p{N}])(' + pattern + ')(?![\\p{L}\\p{N}])', 'gui');
+        result = text.replace(regex, (match) => {
+          replacedCount++;
+          return this.obfuscate(match, delim);
+        });
+      } catch (regErr) {
+        const regex = new RegExp('(^|[^a-zA-Z0-9à-ỹÀ-Ỹ])(' + pattern + ')(?=[^a-zA-Z0-9à-ỹÀ-Ỹ]|$)', 'gi');
+        result = text.replace(regex, (full, prefix, word) => {
+          replacedCount++;
+          return prefix + this.obfuscate(word, delim);
+        });
+      }
+
+      return { text: result, replacedCount };
     },
 
     quickScan(rawText) {

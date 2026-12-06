@@ -5433,7 +5433,8 @@ function muop_ajax_submit_chapter_handler() {
 
             wp_send_json_error(array(
 
-                'message' => 'Nội dung chứa ' . $count . ' từ ngữ nhạy cảm (' . implode(', ', array_slice($words_list, 0, 5)) . ($count > 5 ? '...' : '') . '). Vui lòng rà soát và thay thế trước khi đăng chương!'
+                'message'         => 'Nội dung chứa ' . $count . ' từ ngữ nhạy cảm (' . implode(', ', array_slice($words_list, 0, 5)) . ($count > 5 ? '...' : '') . '). Vui lòng rà soát và thay thế trước khi đăng chương!',
+                'sensitive_words' => $words_list
 
             ));
 
