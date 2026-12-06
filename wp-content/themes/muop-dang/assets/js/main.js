@@ -11603,7 +11603,7 @@
     }
   };
 
-  // 25. WINTER SNOWFALL CANVAS ANIMATION
+  // 25. SEASONAL EFFECTS CANVAS ANIMATION (TUYẾT RƠI, TẾT, VALENTINE, LỄ VN, TRUNG THU, HOA ĐÀO)
   const WinterSnowManager = {
     init() {
       if (document.body.classList.contains('page-template-page-quan-ly-admin') || document.querySelector('.admin-db-container')) {
@@ -11615,32 +11615,91 @@
         return;
       }
 
+      let cfg = { theme: 'christmas', density: 'medium', speed: 'normal' };
+      const cfgEl = document.getElementById('muopSiteEffectConfig');
+      if (cfgEl && cfgEl.textContent) {
+        try {
+          const parsed = JSON.parse(cfgEl.textContent);
+          if (parsed && typeof parsed === 'object') {
+            cfg = Object.assign(cfg, parsed);
+          }
+        } catch (e) {}
+      }
+
+      const theme = cfg.theme || 'christmas';
+      const densityScale = cfg.density === 'light' ? 0.55 : (cfg.density === 'heavy' ? 1.4 : 1.0);
+      const speedScale = cfg.speed === 'slow' ? 0.65 : (cfg.speed === 'fast' ? 1.4 : 1.0);
+
       const ctx = canvas.getContext('2d');
       let width = 0;
       let height = 0;
-      let flakes = [];
+      let particles = [];
       let rafId = null;
       let windAngle = 0;
       let lastTs = 0;
 
-      const createFlake = (startRandomY) => {
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      const createParticle = (startRandomY) => {
         const depth = Math.random();
-        const isCrystal = depth > 0.76;
-        const radius = isCrystal ? (4.8 + Math.random() * 4.5) : (1.8 + depth * 4.0);
-        return {
+        const base = {
           x: Math.random() * width,
-          y: startRandomY ? Math.random() * height : -14 - Math.random() * 45,
-          r: radius,
-          speedY: isCrystal ? (0.9 + Math.random() * 0.95) : (0.65 + depth * 1.55),
-          drift: (Math.random() - 0.5) * 0.48,
+          y: startRandomY ? Math.random() * height : -18 - Math.random() * 50,
+          r: 4 + depth * 5,
+          speedY: (0.65 + depth * 1.35) * speedScale,
+          drift: (Math.random() - 0.5) * 0.5,
           swayAmp: 0.35 + Math.random() * 1.0,
           swayFreq: 0.008 + Math.random() * 0.018,
           phase: Math.random() * Math.PI * 2,
           rot: Math.random() * Math.PI * 2,
-          rotSpeed: (Math.random() - 0.5) * 0.025,
+          rotSpeed: (Math.random() - 0.5) * 0.03,
           alpha: 0.72 + depth * 0.28,
-          isCrystal
+          variant: 'default',
+          color: '#ffffff'
         };
+
+        if (theme === 'christmas') {
+          const isCrystal = depth > 0.76;
+          base.variant = isCrystal ? 'crystal' : 'snow';
+          base.r = isCrystal ? (4.8 + Math.random() * 4.5) : (1.8 + depth * 4.0);
+          base.speedY = (isCrystal ? (0.9 + Math.random() * 0.95) : (0.65 + depth * 1.55)) * speedScale;
+        } else if (theme === 'tet') {
+          if (depth > 0.88) {
+            base.variant = 'lixi';
+            base.r = 7 + Math.random() * 3.5;
+            base.color = '#dc2626';
+          } else if (depth > 0.44) {
+            base.variant = 'petal';
+            base.r = 4.5 + Math.random() * 4.5;
+            base.color = pick(['#facc15', '#fde047', '#fbbf24']);
+          } else {
+            base.variant = 'petal';
+            base.r = 4.5 + Math.random() * 4.5;
+            base.color = pick(['#f472b6', '#f9a8d4', '#fb7185']);
+          }
+          base.speedY = (0.7 + depth * 1.15) * speedScale;
+        } else if (theme === 'valentine') {
+          base.variant = 'heart';
+          base.r = 4.5 + depth * 6.5;
+          base.color = pick(['#f43f5e', '#ec4899', '#fb7185', '#e11d48', '#f9a8d4']);
+          base.speedY = (0.65 + depth * 1.1) * speedScale;
+        } else if (theme === 'vn_holiday') {
+          base.variant = depth > 0.45 ? 'star' : 'ribbon';
+          base.r = base.variant === 'star' ? (4.5 + Math.random() * 5.0) : (5 + Math.random() * 4);
+          base.color = base.variant === 'star' ? pick(['#facc15', '#fde047', '#f59e0b']) : pick(['#dc2626', '#ef4444', '#b91c1c']);
+          base.speedY = (0.75 + depth * 1.25) * speedScale;
+        } else if (theme === 'mid_autumn') {
+          base.variant = depth > 0.7 ? 'lantern' : 'star';
+          base.r = base.variant === 'lantern' ? (6.5 + Math.random() * 3.5) : (3.5 + Math.random() * 4.0);
+          base.color = base.variant === 'lantern' ? pick(['#ef4444', '#f97316', '#dc2626']) : pick(['#fde047', '#facc15', '#fef08a']);
+          base.speedY = (0.6 + depth * 1.0) * speedScale;
+        } else if (theme === 'peach_blossom') {
+          base.variant = 'petal';
+          base.r = 4.2 + depth * 5.2;
+          base.color = pick(['#f9a8d4', '#f472b6', '#fbcfe8', '#e882a2', '#fda4af']);
+          base.speedY = (0.6 + depth * 1.05) * speedScale;
+        }
+        return base;
       };
 
       const resize = () => {
@@ -11653,15 +11712,19 @@
         canvas.style.height = height + 'px';
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        const targetCount = width < 640 ? 95 : (width < 1024 ? 155 : 220);
-        if (flakes.length === 0) {
+        const baseCount = theme === 'christmas'
+          ? (width < 640 ? 95 : (width < 1024 ? 155 : 220))
+          : (width < 640 ? 45 : (width < 1024 ? 75 : 110));
+        const targetCount = Math.max(18, Math.round(baseCount * densityScale));
+
+        if (particles.length === 0) {
           for (let i = 0; i < targetCount; i++) {
-            flakes.push(createFlake(true));
+            particles.push(createParticle(true));
           }
-        } else if (flakes.length < targetCount) {
-          while (flakes.length < targetCount) flakes.push(createFlake(true));
-        } else if (flakes.length > targetCount) {
-          flakes.length = targetCount;
+        } else if (particles.length < targetCount) {
+          while (particles.length < targetCount) particles.push(createParticle(true));
+        } else if (particles.length > targetCount) {
+          particles.length = targetCount;
         }
       };
 
@@ -11707,6 +11770,106 @@
         ctx.restore();
       };
 
+      const drawPetal = (f) => {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.globalAlpha = f.alpha * 0.9;
+        ctx.fillStyle = f.color;
+        ctx.beginPath();
+        ctx.moveTo(0, -f.r);
+        ctx.bezierCurveTo(f.r * 0.85, -f.r * 0.65, f.r * 0.8, f.r * 0.55, 0, f.r);
+        ctx.bezierCurveTo(-f.r * 0.8, f.r * 0.55, -f.r * 0.85, -f.r * 0.65, 0, -f.r);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const drawHeart = (f) => {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(Math.sin(f.phase) * 0.35);
+        ctx.globalAlpha = f.alpha * 0.88;
+        ctx.fillStyle = f.color;
+        const s = f.r;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.35);
+        ctx.bezierCurveTo(s * 0.9, -s * 0.55, s * 1.15, s * 0.55, 0, s * 1.25);
+        ctx.bezierCurveTo(-s * 1.15, s * 0.55, -s * 0.9, -s * 0.55, 0, s * 0.35);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const drawStar = (f) => {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.globalAlpha = f.alpha * 0.92;
+        ctx.fillStyle = f.color;
+        ctx.shadowColor = 'rgba(234, 179, 8, 0.45)';
+        ctx.shadowBlur = 4;
+        ctx.beginPath();
+        for (let i = 0; i < 5; i++) {
+          const outer = (i * 2 * Math.PI) / 5 - Math.PI / 2;
+          const inner = outer + Math.PI / 5;
+          if (i === 0) ctx.moveTo(Math.cos(outer) * f.r, Math.sin(outer) * f.r);
+          else ctx.lineTo(Math.cos(outer) * f.r, Math.sin(outer) * f.r);
+          ctx.lineTo(Math.cos(inner) * f.r * 0.44, Math.sin(inner) * f.r * 0.44);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const drawRibbon = (f) => {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(f.rot);
+        ctx.globalAlpha = f.alpha * 0.85;
+        ctx.fillStyle = f.color;
+        ctx.fillRect(-f.r * 0.35, -f.r * 0.85, f.r * 0.7, f.r * 1.7);
+        ctx.restore();
+      };
+
+      const drawLixi = (f) => {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(Math.sin(f.phase) * 0.25);
+        ctx.globalAlpha = f.alpha * 0.92;
+        const w = f.r * 1.15;
+        const h = f.r * 1.55;
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(-w / 2, -h / 2, w, h);
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-w / 2, -h * 0.18, w, h * 0.16);
+        ctx.beginPath();
+        ctx.arc(0, -h * 0.1, w * 0.2, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const drawLantern = (f) => {
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        ctx.rotate(Math.sin(f.phase) * 0.2);
+        ctx.globalAlpha = f.alpha * 0.92;
+        ctx.fillStyle = f.color;
+        ctx.shadowColor = 'rgba(245, 158, 11, 0.5)';
+        ctx.shadowBlur = 6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, f.r * 0.72, f.r * 0.9, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#facc15';
+        ctx.fillRect(-f.r * 0.32, -f.r * 0.98, f.r * 0.64, f.r * 0.18);
+        ctx.fillRect(-f.r * 0.28, f.r * 0.82, f.r * 0.56, f.r * 0.18);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, f.r);
+        ctx.lineTo(0, f.r * 1.45);
+        ctx.stroke();
+        ctx.restore();
+      };
+
       const tick = (now) => {
         if (document.hidden) {
           rafId = null;
@@ -11715,32 +11878,36 @@
         }
         const dtScale = lastTs ? Math.min(2.5, Math.max(0.2, (now - lastTs) / 16.6667)) : 1;
         lastTs = now || performance.now();
-        // Chuẩn hóa FPS (tránh màn hình 90Hz/120Hz rơi nhanh) và làm dịu chậm hơn hẳn trên điện thoại
         const step = dtScale * (width < 768 ? 0.5 : 1);
 
         ctx.clearRect(0, 0, width, height);
         windAngle += 0.004 * step;
         const globalWind = Math.sin(windAngle) * 0.35;
 
-        for (let i = 0; i < flakes.length; i++) {
-          const f = flakes[i];
+        for (let i = 0; i < particles.length; i++) {
+          const f = particles[i];
           f.phase += f.swayFreq * step;
           f.y += f.speedY * step;
           f.x += (f.drift + globalWind + Math.sin(f.phase) * f.swayAmp) * step;
           f.rot += f.rotSpeed * step;
 
-          if (f.y > height + 16) {
-            flakes[i] = createFlake(false);
-          } else if (f.x > width + 16) {
-            f.x = -12;
-          } else if (f.x < -16) {
-            f.x = width + 12;
+          if (f.y > height + 20) {
+            particles[i] = createParticle(false);
+          } else if (f.x > width + 20) {
+            f.x = -14;
+          } else if (f.x < -20) {
+            f.x = width + 14;
           }
 
-          if (f.isCrystal) {
-            drawCrystal(f);
-          } else {
-            drawSoftFlake(f);
+          switch (f.variant) {
+            case 'crystal': drawCrystal(f); break;
+            case 'petal':   drawPetal(f); break;
+            case 'heart':   drawHeart(f); break;
+            case 'star':    drawStar(f); break;
+            case 'ribbon':  drawRibbon(f); break;
+            case 'lixi':    drawLixi(f); break;
+            case 'lantern': drawLantern(f); break;
+            default:        drawSoftFlake(f); break;
           }
         }
         rafId = window.requestAnimationFrame(tick);

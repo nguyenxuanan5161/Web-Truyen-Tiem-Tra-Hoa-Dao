@@ -42,6 +42,9 @@ if (file_exists(MUOP_THEME_DIR . '/inc/upload-helper.php')) {
 if (file_exists(MUOP_THEME_DIR . '/inc/bg-music.php')) {
     require_once MUOP_THEME_DIR . '/inc/bg-music.php';
 }
+if (file_exists(MUOP_THEME_DIR . '/inc/site-effects.php')) {
+    require_once MUOP_THEME_DIR . '/inc/site-effects.php';
+}
 if (!function_exists('muop_is_admin_dashboard_page')) {
     function muop_is_admin_dashboard_page() {
         return is_page('quan-ly-admin')

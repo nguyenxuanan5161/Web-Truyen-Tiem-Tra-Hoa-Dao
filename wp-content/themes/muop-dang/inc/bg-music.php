@@ -954,6 +954,9 @@ function muop_get_home_marquee_settings() {
  * Trả về HTML icon hộp quà Giáng Sinh sắc nét dùng cho tiêu đề các mục truyện.
  */
 function muop_christmas_gift_icon() {
+    if (function_exists('muop_get_seasonal_section_icon')) {
+        return muop_get_seasonal_section_icon();
+    }
     return '<span class="muop-christmas-gift-icon" aria-hidden="true">'
         . '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">'
         . '<path d="M12 6.8C10.8 4.4 7.8 3.2 6.3 4.6C4.9 5.9 6.3 7.8 9.2 7.8H12V6.8Z" fill="#facc15" stroke="#ca8a04" stroke-width="0.9" stroke-linejoin="round"/>'

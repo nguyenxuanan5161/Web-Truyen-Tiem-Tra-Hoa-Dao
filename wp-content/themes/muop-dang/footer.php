@@ -343,7 +343,19 @@ if (file_exists($inapp_modal_file)) {
 ?>
 
 <?php if (!function_exists('muop_is_admin_dashboard_page') || !muop_is_admin_dashboard_page()) : ?>
+<?php
+$active_site_effect = function_exists('muop_get_active_site_effect')
+    ? muop_get_active_site_effect()
+    : array('active' => true, 'theme' => 'christmas', 'density' => 'medium', 'speed' => 'normal');
+if (!empty($active_site_effect['active'])) :
+?>
+<script type="application/json" id="muopSiteEffectConfig"><?php echo wp_json_encode(array(
+    'theme'   => $active_site_effect['theme'],
+    'density' => $active_site_effect['density'],
+    'speed'   => $active_site_effect['speed'],
+)); ?></script>
 <canvas id="muopSnowCanvas" class="muop-snow-canvas" aria-hidden="true"></canvas>
+<?php endif; ?>
 <?php
 $site_bg_payload = function_exists('muop_get_bg_music_public_payload') ? muop_get_bg_music_public_payload() : null;
 if (!empty($site_bg_payload['tracks'])) :

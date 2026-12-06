@@ -1181,17 +1181,10 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                     <span class="badge" id="badgeTodayAudios" style="font-size: 10px; padding: 2px 6px; margin-left: auto; background: #ecfeff; color: #0891b2; font-weight: 700;">Audio</span>
                 </button>
 
-                <!-- 1.2b Nhạc nền website -->
-                <button type="button" class="dash-tab-btn admin-nav-item" data-tab="admTabBgMusic" id="navItemBgMusic">
-                    <span class="nav-item-icon"><i class="fa-solid fa-music" style="color: #ec4899;"></i></span>
-                    <span class="nav-item-label">Nhạc nền web</span>
-                    <span class="badge" style="font-size: 10px; padding: 2px 6px; margin-left: auto; background: #fdf2f8; color: #db2777; font-weight: 700;">MP3</span>
-                </button>
-
-                <!-- 1.2d Chữ Chạy Trang Chủ (Chỉ Admin) -->
-                <button type="button" class="dash-tab-btn admin-nav-item" data-tab="admTabHomeMarquee" id="navItemHomeMarquee">
-                    <span class="nav-item-icon"><i class="fa-solid fa-scroll" style="color: #16a34a;"></i></span>
-                    <span class="nav-item-label">Chữ chạy trang chủ</span>
+                <!-- 1.2b Cài đặt trang web (Hiệu ứng mùa lễ, Nhạc nền, Chữ chạy trang chủ) -->
+                <button type="button" class="dash-tab-btn admin-nav-item" data-tab="admTabSiteSettings" id="navItemSiteSettings">
+                    <span class="nav-item-icon"><i class="fa-solid fa-sliders" style="color: var(--primary-green);"></i></span>
+                    <span class="nav-item-label">Cài đặt trang web</span>
                 </button>
 
                 <!-- 1.3 Quản lý dung lượng hệ thống (Mới) -->
@@ -4615,17 +4608,52 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                 </section>
 
                 <!-- =================================================================
-                     TAB 8B: NHẠC NỀN WEBSITE (CHỈ ADMIN)
+                     TAB 8B: CÀI ĐẶT TRANG WEB (HIỆU ỨNG MÙA LỄ, NHẠC NỀN, CHỮ CHẠY)
                      ================================================================= -->
-                <section id="admTabBgMusic" class="dash-tab-pane">
-                    <?php if (function_exists('muop_render_admin_bg_music_panel')) { muop_render_admin_bg_music_panel(); } ?>
-                </section>
+                <section id="admTabSiteSettings" class="dash-tab-pane">
+                    <div class="site-settings-subtabs" id="siteSettingsSubtabs" style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; padding: 6px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 12px; max-width: 960px;">
+                        <button type="button" class="site-settings-subtab-btn active" data-subtab="subTabSiteEffects" style="display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 9px; border: none; cursor: pointer; font-size: 13.5px; font-weight: 700; background: var(--primary-green); color: #ffffff; transition: all 0.2s;">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i> Hiệu ứng mùa lễ
+                        </button>
+                        <button type="button" class="site-settings-subtab-btn" data-subtab="subTabSiteBgMusic" style="display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 9px; border: none; cursor: pointer; font-size: 13.5px; font-weight: 600; background: transparent; color: var(--text-main); transition: all 0.2s;">
+                            <i class="fa-solid fa-music" style="color: #ec4899;"></i> Nhạc nền web
+                        </button>
+                        <button type="button" class="site-settings-subtab-btn" data-subtab="subTabSiteMarquee" style="display: inline-flex; align-items: center; gap: 7px; padding: 9px 16px; border-radius: 9px; border: none; cursor: pointer; font-size: 13.5px; font-weight: 600; background: transparent; color: var(--text-main); transition: all 0.2s;">
+                            <i class="fa-solid fa-scroll" style="color: #16a34a;"></i> Chữ chạy trang chủ
+                        </button>
+                    </div>
 
-                <!-- =================================================================
-                     TAB 8D: CHỮ CHẠY TRANG CHỦ (CHỈ ADMIN)
-                     ================================================================= -->
-                <section id="admTabHomeMarquee" class="dash-tab-pane">
-                    <?php if (function_exists('muop_render_admin_home_marquee_panel')) { muop_render_admin_home_marquee_panel(); } ?>
+                    <div id="subTabSiteEffects" class="site-settings-subpane">
+                        <?php if (function_exists('muop_render_admin_site_settings_panel')) { muop_render_admin_site_settings_panel(); } ?>
+                    </div>
+                    <div id="subTabSiteBgMusic" class="site-settings-subpane" style="display: none;">
+                        <?php if (function_exists('muop_render_admin_bg_music_panel')) { muop_render_admin_bg_music_panel(); } ?>
+                    </div>
+                    <div id="subTabSiteMarquee" class="site-settings-subpane" style="display: none;">
+                        <?php if (function_exists('muop_render_admin_home_marquee_panel')) { muop_render_admin_home_marquee_panel(); } ?>
+                    </div>
+
+                    <script>
+                    (function() {
+                        var bar = document.getElementById('siteSettingsSubtabs');
+                        if (!bar) return;
+                        bar.addEventListener('click', function(e) {
+                            var btn = e.target.closest('.site-settings-subtab-btn');
+                            if (!btn) return;
+                            var targetId = btn.getAttribute('data-subtab');
+                            bar.querySelectorAll('.site-settings-subtab-btn').forEach(function(b) {
+                                var isAct = b === btn;
+                                b.classList.toggle('active', isAct);
+                                b.style.background = isAct ? 'var(--primary-green)' : 'transparent';
+                                b.style.color = isAct ? '#ffffff' : 'var(--text-main)';
+                                b.style.fontWeight = isAct ? '700' : '600';
+                            });
+                            document.querySelectorAll('#admTabSiteSettings .site-settings-subpane').forEach(function(pane) {
+                                pane.style.display = (pane.id === targetId) ? 'block' : 'none';
+                            });
+                        });
+                    })();
+                    </script>
                 </section>
 
                 <!-- =================================================================
@@ -5609,8 +5637,7 @@ jQuery(document).ready(function($) {
         'admTabAnalytics': 'Thống kê & Phân tích lượt đọc',
         'admTabVisitorLogs': 'Quản lý khách đọc truyện',
         'admTabAudio': 'Quản lý audio',
-        'admTabBgMusic': 'Nhạc nền website',
-        'admTabHomeMarquee': 'Chữ chạy trang chủ',
+        'admTabSiteSettings': 'Cài đặt trang web',
         'admTabTeams': 'Quản lý team dịch',
         'admTabSplitter': 'Tách truyện tự động',
         'admTabVivuCrawler': 'Công cụ lấy crawl tự động',
