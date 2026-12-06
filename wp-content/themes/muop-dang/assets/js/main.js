@@ -7651,11 +7651,15 @@
         }
       });
 
-      // Nút Lưu Nháp của Popup Thêm Chương
+      // Nút Lưu Nháp & Xuất Bản của Popup Thêm Chương
       $('#btnQuickAddDraft').on('click', function(e) {
         e.preventDefault();
         $('#quickAddIsDraft').val('1');
         $('#formQuickAddChapter').submit();
+      });
+
+      $('#btnQuickAddPublish').on('click', function() {
+        $('#quickAddIsDraft').val('0');
       });
 
       // Submit Form Thêm Chương Nhanh
