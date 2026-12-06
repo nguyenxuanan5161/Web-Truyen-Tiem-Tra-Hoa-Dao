@@ -950,7 +950,7 @@ if (empty($from) && isset($_SERVER['HTTP_REFERER'])) {
 
         <!-- CENTER 5: BÌNH LUẬN & ĐÁNH GIÁ -->
 
-        <div class="comments-container">
+        <div class="comments-container" id="comments">
 
             <h3 class="comments-header">
 
@@ -996,6 +996,33 @@ if (empty($from) && isset($_SERVER['HTTP_REFERER'])) {
 
                     </form>
 
+                    <template id="muopReplyFormTemplate">
+                        <form class="comment-reply-form">
+                            <input type="hidden" name="post_id" value="<?php echo (int) $story_id; ?>" />
+                            <input type="hidden" name="parent_id" value="0" />
+                            <div class="reply-form-banner">
+                                <span><i class="fa-solid fa-reply"></i> Đang trả lời <strong class="reply-target-name"></strong></span>
+                                <button type="button" class="btn-cancel-reply" title="Hủy trả lời">&times; Hủy</button>
+                            </div>
+                            <div class="comment-input-wrap">
+                                <textarea name="comment" class="comment-textarea comment-reply-textarea" placeholder="Nhập câu trả lời của bạn..." required></textarea>
+                                <div class="comment-stickers-preview" style="display: none;"></div>
+                            </div>
+                            <div class="comment-form-toolbar">
+                                <button type="button" class="btn-sticker-toggle" title="Thêm Sticker">
+                                    <i class="fa-regular fa-face-smile"></i> <span>Sticker</span>
+                                </button>
+                                <div class="reply-toolbar-actions">
+                                    <button type="button" class="btn btn-secondary btn-cancel-reply">Hủy</button>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fa-solid fa-paper-plane"></i> Gửi Trả Lời
+                                    </button>
+                                </div>
+                            </div>
+                                                    <?php muop_render_sticker_picker(); ?>
+                        </form>
+                    </template>
+
                 <?php else : ?>
 
                     <div style="background: var(--pastel-green); padding: 14px 18px; border-radius: var(--radius-md); font-size: 13.5px; display: flex; align-items: center; justify-content: space-between;">
@@ -1014,69 +1041,7 @@ if (empty($from) && isset($_SERVER['HTTP_REFERER'])) {
 
             <!-- List Comments -->
 
-            <ul class="comment-list-ul">
-
-                <?php
-
-                $comments = get_comments(array('post_id' => $story_id, 'status' => 'approve'));
-
-                if (!empty($comments)) :
-
-                    foreach ($comments as $cmt) :
-
-                ?>
-
-                    <li class="comment-item" id="comment-<?php echo $cmt->comment_ID; ?>">
-
-                        <div class="comment-avatar">
-
-                            <?php echo esc_html(strtoupper(substr($cmt->comment_author, 0, 1))); ?>
-
-                        </div>
-
-                        <div class="comment-body">
-
-                            <div class="comment-header-row" style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-
-                                <div>
-
-                                    <span class="comment-author-name"><?php echo esc_html($cmt->comment_author); ?></span>
-
-                                    <span class="comment-time"><?php echo esc_html(muop_time_ago(strtotime($cmt->comment_date))); ?></span>
-
-                                </div>
-
-                                <?php if (muop_can_user_delete_comment($cmt)) : ?>
-
-                                    <button type="button" class="btn-delete-comment" data-comment-id="<?php echo (int) $cmt->comment_ID; ?>" title="Xóa bình luận">
-
-                                        <i class="fa-solid fa-trash-can"></i> Xóa
-
-                                    </button>
-
-                                <?php endif; ?>
-
-                            </div>
-
-                            <div class="comment-text"><?php echo muop_render_comment_content($cmt->comment_content); ?></div>
-
-                        </div>
-
-                    </li>
-
-                <?php 
-
-                    endforeach;
-
-                else :
-
-                    echo '<p style="color: var(--text-muted); font-size: 13px;">Chưa có bình luận nào. Hãy là người đầu tiên để lại cảm nghĩ nhé!</p>';
-
-                endif;
-
-                ?>
-
-            </ul>
+            <?php muop_render_comment_thread($story_id, 'Chưa có bình luận nào. Hãy là người đầu tiên để lại cảm nghĩ nhé!'); ?>
 
         </div>
 

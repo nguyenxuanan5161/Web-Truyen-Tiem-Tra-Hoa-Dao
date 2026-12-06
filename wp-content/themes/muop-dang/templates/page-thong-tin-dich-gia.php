@@ -559,15 +559,21 @@ if (!empty($story_ids)) {
                 <ul class="comment-list-ul">
                     <?php foreach ($comments_on_stories as $cmt) : 
                         $cmt_post = get_post($cmt->comment_post_ID);
+                        $cmt_identity = function_exists('muop_get_comment_author_identity')
+                            ? muop_get_comment_author_identity($cmt->user_id, $cmt->comment_post_ID, $cmt->comment_author)
+                            : array('display_name' => $cmt->comment_author, 'initial' => strtoupper(substr($cmt->comment_author, 0, 1)), 'is_team' => false, 'role_badge' => '');
                     ?>
                         <li class="comment-item" id="comment-<?php echo $cmt->comment_ID; ?>">
                             <div class="comment-avatar">
-                                <?php echo esc_html(strtoupper(substr($cmt->comment_author, 0, 1))); ?>
+                                <?php echo esc_html($cmt_identity['initial']); ?>
                             </div>
                             <div class="comment-body">
                                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
                                     <div>
-                                        <span class="comment-author-name"><?php echo esc_html($cmt->comment_author); ?></span>
+                                        <span class="comment-author-name"><?php echo esc_html($cmt_identity['display_name']); ?></span>
+                                        <?php if (!empty($cmt_identity['is_team']) && !empty($cmt_identity['role_badge'])) : ?>
+                                            <span class="comment-team-badge"><i class="fa-solid fa-feather-pointed"></i> <?php echo esc_html($cmt_identity['role_badge']); ?></span>
+                                        <?php endif; ?>
                                         <span class="comment-time"><?php echo esc_html(muop_time_ago(strtotime($cmt->comment_date))); ?></span>
                                         <span style="font-size: 12px; color: var(--text-muted); margin-left: 10px;">
                                             trong truyện: <a href="<?php echo esc_url(get_permalink($cmt->comment_post_ID)); ?>" style="font-weight: 600; color: var(--primary-green);"><?php echo esc_html($cmt_post ? $cmt_post->post_title : ''); ?></a>
@@ -581,7 +587,7 @@ if (!empty($story_ids)) {
                                 </div>
                                 <div class="comment-text"><?php echo muop_render_comment_content($cmt->comment_content); ?></div>
                                 <div style="margin-top: 8px;">
-                                    <a href="<?php echo esc_url(get_permalink($cmt->comment_post_ID)); ?>#comments" class="btn btn-secondary" style="padding: 3px 10px; font-size: 11.5px;">
+                                    <a href="<?php echo esc_url(get_permalink($cmt->comment_post_ID)); ?>#comment-<?php echo (int) $cmt->comment_ID; ?>" class="btn btn-secondary" style="padding: 3px 10px; font-size: 11.5px;">
                                         <i class="fa-solid fa-reply"></i> Trả lời độc giả
                                     </a>
                                 </div>
