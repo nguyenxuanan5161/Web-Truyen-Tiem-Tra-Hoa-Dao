@@ -1709,6 +1709,7 @@ function muop_enqueue_scripts() {
 
     $main_css_ver = MUOP_THEME_VERSION . '.' . (@filemtime(MUOP_THEME_DIR . '/assets/css/main.css') ?: '1');
     $main_js_ver  = MUOP_THEME_VERSION . '.' . (@filemtime(MUOP_THEME_DIR . '/assets/js/main.js') ?: '1');
+    $split_js_ver = MUOP_THEME_VERSION . '.' . (@filemtime(MUOP_THEME_DIR . '/assets/js/splitter-quick-publish.js') ?: '1');
 
     wp_enqueue_style('muop-main-style', MUOP_THEME_URI . '/assets/css/main.css', array('muop-theme-style'), $main_css_ver);
 
@@ -1723,6 +1724,9 @@ function muop_enqueue_scripts() {
     wp_enqueue_script('muop-lamejs', MUOP_THEME_URI . '/assets/js/lame.min.js', array(), '1.2.1', true);
     wp_enqueue_script('muop-audio-compressor', MUOP_THEME_URI . '/assets/js/muop-audio-compressor.js', array('muop-lamejs'), MUOP_THEME_VERSION, true);
     wp_enqueue_script('muop-main-script', MUOP_THEME_URI . '/assets/js/main.js', array('jquery', 'muop-lamejs', 'muop-audio-compressor'), $main_js_ver, true);
+    if (file_exists(MUOP_THEME_DIR . '/assets/js/splitter-quick-publish.js')) {
+        wp_enqueue_script('muop-splitter-quick-publish', MUOP_THEME_URI . '/assets/js/splitter-quick-publish.js', array('jquery', 'muop-main-script'), $split_js_ver, true);
+    }
 
 
 

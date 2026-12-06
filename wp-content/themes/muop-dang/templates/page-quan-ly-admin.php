@@ -3145,6 +3145,59 @@ $preview_mode = isset($_COOKIE['muop_preview_mode']) ? sanitize_text_field($_COO
                                 </div>
                             </div>
 
+                            <!-- Thanh Đăng Nhanh Chương Vào Truyện & Sửa Từ Nhạy Cảm -->
+                            <div id="splitterQuickPublishBar"
+                                 data-ajax-url="<?php echo esc_attr(wp_make_link_relative(admin_url('admin-ajax.php'))); ?>"
+                                 data-nonce="<?php echo esc_attr(wp_create_nonce('muop_ajax_nonce')); ?>"
+                                 style="background: #ffffff; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 18px; box-shadow: var(--shadow-sm);">
+                                <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                                    <div style="display: flex; align-items: center; gap: 8px;">
+                                        <i class="fa-solid fa-bolt" style="color: var(--primary-green); font-size: 16px;"></i>
+                                        <strong style="font-size: 14.5px; color: var(--text-main);">Đăng Nhanh Chương Vào Truyện (Không Cần Copy Qua Lại)</strong>
+                                    </div>
+                                    <span id="splitterSensitiveSummaryBadge" style="display: none; font-size: 12.5px; font-weight: 700; padding: 4px 10px; border-radius: 999px; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;"></span>
+                                </div>
+
+                                <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;">
+                                    <div style="flex: 2 1 240px; min-width: 220px;">
+                                        <label for="splitterTargetStorySelect" style="display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">Chọn truyện cần thêm chương (*)</label>
+                                        <select id="splitterTargetStorySelect" class="form-input" style="width: 100%; height: 38px; font-size: 13px;">
+                                            <option value="">-- Chọn bộ truyện --</option>
+                                            <?php if (!empty($all_published_stories) && is_array($all_published_stories)) : ?>
+                                                <?php foreach ($all_published_stories as $st_opt) : ?>
+                                                    <option value="<?php echo (int) $st_opt->ID; ?>">
+                                                        <?php echo esc_html('#' . $st_opt->ID . ' — ' . $st_opt->post_title); ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            <?php endif; ?>
+                                        </select>
+                                    </div>
+
+                                    <div style="flex: 0 0 120px;">
+                                        <label for="splitterStartChapterNum" style="display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">Từ số chương</label>
+                                        <input type="number" id="splitterStartChapterNum" class="form-input" min="1" value="1" style="width: 100%; height: 38px; font-size: 13px;" />
+                                    </div>
+
+                                    <div style="flex: 0 0 150px;">
+                                        <label for="splitterPublishStatus" style="display: block; font-size: 12px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;">Trạng thái đăng</label>
+                                        <select id="splitterPublishStatus" class="form-input" style="width: 100%; height: 38px; font-size: 13px;">
+                                            <option value="0">Xuất bản ngay</option>
+                                            <option value="1">Lưu bản nháp</option>
+                                        </select>
+                                    </div>
+
+                                    <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                                        <button type="button" class="btn btn-secondary btn-sm" id="btnSplitterFixAllSensitive" style="height: 38px; white-space: nowrap;" title="Quét & thêm dấu chấm (.) vào toàn bộ từ nhạy cảm của tất cả các chương">
+                                            <i class="fa-solid fa-shield-halved"></i> Sửa Từ Nhạy Cảm Toàn Bộ
+                                        </button>
+                                        <button type="button" class="btn btn-primary btn-sm" id="btnSplitterPublishAll" style="height: 38px; white-space: nowrap;">
+                                            <i class="fa-solid fa-cloud-arrow-up"></i> Đăng Tất Cả Chương
+                                        </button>
+                                    </div>
+                                </div>
+                                <div id="splitterBulkProgress" style="display: none; margin-top: 10px; font-size: 12.5px; font-weight: 600; color: var(--primary-green);"></div>
+                            </div>
+
                             <!-- List Chapters Grid/Cards -->
                             <div id="splitterChaptersList" style="display: flex; flex-direction: column; gap: 14px;">
                                 <!-- Dynamically populated -->
@@ -6125,24 +6178,34 @@ jQuery(document).ready(function($) {
     $('#resAvgWords').text(avg.toLocaleString());
 
     // Render danh sách thẻ chương
+    const startNum = Math.max(1, parseInt($('#splitterStartChapterNum').val(), 10) || 1);
     let html = '';
     currentSplitChapters.forEach(function(chap, idx) {
-      html += '<div class="split-chapter-card" style="background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px 20px; box-shadow: var(--shadow-sm);">';
-      html += '  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">';
-      html += '    <div style="display: flex; align-items: center; gap: 10px;">';
-      html += '      <span style="background: var(--pastel-green); color: var(--primary-green); font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: var(--radius-sm);"><i class="fa-solid fa-bookmark"></i> ' + (chap.title || ('Chương ' + chap.number)) + '</span>';
-      html += '      <span style="font-size: 12.5px; color: var(--text-muted);"><i class="fa-solid fa-font"></i> <strong>' + Number(chap.words).toLocaleString() + '</strong> từ</span>';
+      const chapNum = startNum + idx;
+      const chapTitle = chap.title || ('Chương ' + chapNum);
+      html += '<div class="split-chapter-card" data-index="' + idx + '" style="background: #ffffff; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px 20px; box-shadow: var(--shadow-sm);">';
+      html += '  <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">';
+      html += '    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; min-width: 240px;">';
+      html += '      <span class="split-chap-num-badge" style="background: var(--pastel-green); color: var(--primary-green); font-weight: 800; font-size: 13px; padding: 4px 10px; border-radius: var(--radius-sm); white-space: nowrap;"><i class="fa-solid fa-bookmark"></i> Chương <span class="split-chap-num-text">' + chapNum + '</span></span>';
+      html += '      <input type="text" class="form-input split-chap-title-input" data-index="' + idx + '" value="' + $('<div>').text(chapTitle).html() + '" placeholder="Tên chương..." style="height: 32px; font-size: 13px; padding: 4px 10px; max-width: 260px; flex: 1;" />';
+      html += '      <span style="font-size: 12.5px; color: var(--text-muted); white-space: nowrap;"><i class="fa-solid fa-font"></i> <strong>' + Number(chap.words).toLocaleString() + '</strong> từ</span>';
+      html += '      <span class="split-chap-sensitive-badge" data-index="' + idx + '" style="display: none; font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #fef2f2; color: #dc2626; border: 1px solid #fecaca;"></span>';
       html += '    </div>';
-      html += '    <div style="display: flex; gap: 8px;">';
+      html += '    <div style="display: flex; gap: 6px; flex-wrap: wrap;">';
+      html += '      <button type="button" class="btn btn-secondary btn-xs btn-fix-split-chap-sensitive" data-index="' + idx + '" style="display: none; background: #fff7ed; color: #c2410c; border-color: #fed7aa;"><i class="fa-solid fa-wand-magic-sparkles"></i> Sửa nhạy cảm</button>';
+      html += '      <button type="button" class="btn btn-primary btn-xs btn-publish-split-chap" data-index="' + idx + '" style="background: #16a34a; border-color: #16a34a;"><i class="fa-solid fa-plus"></i> Đăng chương này</button>';
       html += '      <button type="button" class="btn btn-secondary btn-xs btn-copy-split-chap" data-index="' + idx + '"><i class="fa-solid fa-copy"></i> Sao chép</button>';
-      html += '      <button type="button" class="btn btn-primary btn-xs btn-download-split-chap" data-index="' + idx + '"><i class="fa-solid fa-download"></i> Tải về (.txt)</button>';
+      html += '      <button type="button" class="btn btn-secondary btn-xs btn-download-split-chap" data-index="' + idx + '"><i class="fa-solid fa-download"></i> .txt</button>';
       html += '    </div>';
       html += '  </div>';
-      html += '  <textarea class="form-input" rows="5" readonly style="width: 100%; font-size: 13px; line-height: 1.6; background: #f8fafc; font-family: inherit; resize: vertical;">' + $('<div>').text(chap.content).html() + '</textarea>';
+      html += '  <textarea class="form-input split-chap-textarea" data-index="' + idx + '" rows="5" style="width: 100%; font-size: 13px; line-height: 1.6; background: #f8fafc; font-family: inherit; resize: vertical;">' + $('<div>').text(chap.content).html() + '</textarea>';
       html += '</div>';
     });
 
     $('#splitterChaptersList').html(html);
+    if (window.MuopSplitterPublisher && typeof window.MuopSplitterPublisher.onChaptersRendered === 'function') {
+      window.MuopSplitterPublisher.onChaptersRendered();
+    }
     $('#splitterResultWrapper').slideDown(300);
     $('html, body').animate({ scrollTop: $('#splitterResultWrapper').offset().top - 80 }, 400);
 
@@ -6402,13 +6465,18 @@ jQuery(document).ready(function($) {
     }, null, { isDanger: true, confirmText: 'Xóa Tất Cả' });
   });
 
-  // Copy 1 chương riêng lẻ
+  // Copy 1 chương riêng lẻ (lấy nội dung mới nhất sau khi đã chỉnh sửa nếu có)
   $(document).on('click', '.btn-copy-split-chap', function() {
     const idx = $(this).data('index');
     const chap = currentSplitChapters[idx];
     if (!chap) return;
-    navigator.clipboard.writeText(chap.content).then(function() {
-      muopAlert('Đã sao chép nội dung ' + (chap.title || ('Chương ' + chap.number)) + ' vào bộ nhớ tạm!', 'success');
+    const $card = $(this).closest('.split-chapter-card');
+    const liveContent = $card.find('.split-chap-textarea').val();
+    const liveTitle = $card.find('.split-chap-title-input').val();
+    const textToCopy = (typeof liveContent === 'string' && liveContent.length) ? liveContent : chap.content;
+    const titleLabel = (liveTitle && liveTitle.trim()) ? liveTitle.trim() : (chap.title || ('Chương ' + chap.number));
+    navigator.clipboard.writeText(textToCopy).then(function() {
+      muopAlert('Đã sao chép nội dung ' + titleLabel + ' vào bộ nhớ tạm!', 'success');
     });
   });
 
@@ -6417,11 +6485,16 @@ jQuery(document).ready(function($) {
     const idx = $(this).data('index');
     const chap = currentSplitChapters[idx];
     if (!chap) return;
-    const blob = new Blob([chap.title + "\n\n" + chap.content], { type: 'text/plain;charset=utf-8' });
+    const $card = $(this).closest('.split-chapter-card');
+    const liveContent = $card.find('.split-chap-textarea').val();
+    const liveTitle = $card.find('.split-chap-title-input').val();
+    const textToSave = (typeof liveContent === 'string' && liveContent.length) ? liveContent : chap.content;
+    const titleToSave = (liveTitle && liveTitle.trim()) ? liveTitle.trim() : (chap.title || ('Chuong_' + chap.number));
+    const blob = new Blob([titleToSave + "\n\n" + textToSave], { type: 'text/plain;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = (chap.title || ('Chuong_' + chap.number)).replace(/\s+/g, '_') + '.txt';
+    a.download = titleToSave.replace(/\s+/g, '_') + '.txt';
     if (document.body) {
       document.body.appendChild(a);
       a.click();
